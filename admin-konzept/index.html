@@ -1106,8 +1106,51 @@ document.addEventListener('keydown',ev=>{
 });
 $('github-gallery-sync').onclick=syncGithubGallery;
 $('change-cover').onclick=()=>$('cover-upload').click();
-$('cover-upload').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f||!f.type.startsWith('image/'))return;current.cover=URL.createObjectURL(f);hasTemporaryPhotoChanges=true;rememberChange();render();e.target.value='';toast('Titelbild für diese Vorschau ausgewählt.');};
-$('upload-input').onchange=e=>{const files=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image/'));if(!files.length)return;files.forEach(f=>{current.images.push(URL.createObjectURL(f))});hasTemporaryPhotoChanges=true;rememberChange();render();e.target.value='';toast(files.length+' Foto(s) in der Designvorschau hinzugefügt.');};
+const eventUploadStatus=$('event-photo-upload-status');
+let eventPhotoUploading=false;
+async function uploadEventPhotos(files,asCover=false){
+ if(!files.length||eventPhotoUploading)return;
+ const item=current,key=currentKey;
+ if(!item?.sourceSlug){
+  eventUploadStatus.textContent='Nur Designvorschau: Neue Fotos können hier derzeit nicht dauerhaft gespeichert werden. Bitte zuerst einen echten GitHub Event öffnen.';
+  return;
+ }
+ if(files.length>20){eventUploadStatus.textContent='Bitte maximal 20 Fotos auf einmal auswählen.';return;}
+ if(!window.confirm(files.length+' Foto(s) werden in Originalqualität auf dem öffentlichen GitHub TESTBRANCH gespeichert. Live bleibt unverändert. Fortfahren?'))return;
+ const controls=[$('cover-upload'),$('upload-input'),$('change-cover'),$('demo-save')];
+ eventPhotoUploading=true;controls.forEach(el=>{if(el)el.disabled=true;});
+ let savedCount=0;
+ try{
+  const sr=await fetch('/admin-api/session',{credentials:'same-origin',cache:'no-store'});
+  const session=await sr.json().catch(()=>({}));
+  if(!sr.ok||!session.authenticated||!session.csrf)throw Error('Bitte zuerst über Übersicht mit GitHub anmelden.');
+  for(let i=0;i<files.length;i++){
+   const file=files[i];
+   if(file.size>15*1024*1024)throw Error('Bild '+(i+1)+' ist grösser als 15 MB.');
+   eventUploadStatus.textContent='Foto '+(i+1)+' von '+files.length+' wird gespeichert ...';
+   const form=new FormData();form.set('file',file);form.set('slug',item.sourceSlug);
+   const response=await fetch('/admin-api/event-photo',{method:'POST',credentials:'same-origin',cache:'no-store',
+      headers:{'X-BK-CSRF':session.csrf},body:form});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.saved||!result.url)throw Error(result.error||'Foto '+(i+1)+' konnte nicht gespeichert werden.');
+   if(asCover)item.cover=result.url;else item.images.push(result.url);
+   savedCount++;
+   if(item===current&&currentKey===key){rememberChange();render();}
+  }
+  eventUploadStatus.textContent=savedCount+' Fotos dauerhaft im GitHub Testbranch gespeichert. Jetzt «Entwurf speichern» klicken.';
+  toast(savedCount+' Foto(s) gespeichert. Bitte Entwurf speichern.');
+ }catch(error){
+  eventUploadStatus.textContent=(error.message||'Upload fehlgeschlagen.')+' '+savedCount+' Foto(s) bereits gesichert. Bitte Entwurf speichern.';
+ }finally{eventPhotoUploading=false;controls.forEach(el=>{if(el)el.disabled=false;});}
+}
+$('cover-upload').onchange=e=>{
+ const file=e.target.files?.[0];e.target.value='';
+ if(file&&file.type.startsWith('image/'))uploadEventPhotos([file],true);
+};
+$('upload-input').onchange=e=>{
+ const files=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image/'));e.target.value='';
+ if(files.length)uploadEventPhotos(files,false);
+};
 $('demo-save').onclick=async()=>{if(await saveSourceDraft())return;rememberChange();setEditorStatus(currentKey,'savedLocal');toast('Zwischenstand nur in diesem Browserfenster gemerkt. Nicht dauerhaft gespeichert.');};
 $('demo-publish').onclick=()=>toast('Nur Konzept: Kein Inhalt wird veröffentlicht.');
 window.BKAdmin={page,toast,rememberChange,openSourceEvent};
