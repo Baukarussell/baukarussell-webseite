@@ -86,3 +86,11 @@ Die Entscheidung über R2 wird mit dem Vorstand zu einem späteren Zeitpunkt bes
 - Eine Kontaktfunktion und eine eventuelle eigene Anmeldeplattform mit Einladungen, Teilnehmenden, Zu- und Absagen (Let's Meet ähnliche Lösung) sind eigenständige spätere Funktionen. R2 ersetzt dafür keine Datenbank oder Zugangskontrolle. Keine Gästelisten im öffentlichen Repository speichern.
 - Neben der eigentlichen Veröffentlichung muss es ein unabhängiges Backup für Medien und relevante Administrationsdaten geben; R2 allein ist kein Backup.
 - Vor dem Livegang: Mitgliederprofile, Links, Mobilansicht, Events, Rechtsseiten, Privatheit der Entwürfe und Cloudflare Produktionsbereitstellung prüfen. Der Livebranch `main` bleibt unverändert, bis ausdrücklich freigegeben.
+
+## Mobilnavigation und Website Kontrolle, 2. Dezember 2026
+
+- Auf der Testbranch Website war bei Bildschirmbreiten unter 900 px die Hauptnavigation vollständig versteckt. Ein barrierearm bedienbarer Menüknopf wurde auf `index.html`, `events.html`, `projekte.html`, `impressum.html` und `datenschutz.html` nachgerüstet. Gemeinsame Dateien: `css/mobile-nav.css`, `js/mobile-nav.js`.
+- Der Menüknopf öffnet und schliesst das Menü; das Menü schliesst mit Escape, durch Klick auf einen Menülink, durch Klick ausserhalb und beim Wechsel zum Desktopformat. Tastatur und Zustandsattribute wurden im simulierten DOM geprüft (6/6 bestanden).
+- `mitglieder/profil.html` wurde für sehr schmale Telefone nachgebessert: Lange Namen und Kontaktinformationen können umbrechen; Kontakte und Abstände passen sich dem Bildschirm an.
+- Alle fünf Seiten binden den neuen Menücode ein; 11 Mitglieder mit Logo, Foto, gültig formatierten E-Mail- und Websitefeldern sind im öffentlichen TEST Snapshot vorhanden (21 statische Integrationskontrollen bestanden).
+- **Noch nicht geprüft:** echte Mobilansicht im Browser, Interaktion auf Android/iPhone, externe Linkziele, reale Cloudflare Bereitstellung (hier kein Browserzugriff), alle Eventseiten und rechtliche Inhalte. `main` wurde NICHT verändert.
