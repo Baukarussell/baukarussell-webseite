@@ -778,6 +778,18 @@ function sourceEventTime(event){
 async function openSourceEvent(event){
  if(!event||typeof event.slug!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,119}$/.test(event.slug)||event.slug.includes('..'))return;
  const key='github_'+event.slug;
+ if(event.sourceType==='private-draft'){
+  models[key]={
+   title:event.title||'',slogan:event.slogan||'',date:event.date||'',time:event.time||'18:00',
+   location:event.location||'',text:event.text||'',cover:event.cover||photo,
+   images:Array.isArray(event.images)?event.images.slice():[],
+   partners:Array.isArray(event.partners)?event.partners.slice():[],
+   sourceSlug:event.slug,sourceSha:event.sourceSha||'',sourceType:'private-draft',textAlign:'left'
+  };
+  openEditor(key);setEditorStatus(key,'savedRemote');
+  $('source-draft-status').textContent='Privaten Entwurf geöffnet. Noch nicht veröffentlicht.';
+  return;
+ }
  const hadLocal=Boolean(models[key]&&models[key].sourceSlug);
  const source={
    title:event.title||'',slogan:event.subtitle||'',
