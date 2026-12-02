@@ -98,6 +98,7 @@
 
   @media (max-width: 600px) { .events-grid { grid-template-columns: 1fr; } .events-list { padding: 35px 18px; } }
 </style>
+<link rel="stylesheet" href="/css/mobile-nav.css">
 </head>
 <body>
 
@@ -106,7 +107,8 @@
     <span class="logo-main">BAUKARUSSELL</span>
     <span class="logo-sub">Networking à la carte</span>
   </a>
-  <ul class="nav-links">
+  <button type="button" class="nav-mobile-toggle" aria-controls="main-nav-links" aria-expanded="false" aria-label="Menü öffnen"><span class="nav-toggle-lines" aria-hidden="true"></span></button>
+  <ul class="nav-links" id="main-nav-links">
     <li><a href="index.html#about">Über uns</a></li>
     <li><a href="index.html#members">Mitglieder</a></li>
     <li><a href="events.html" style="color: var(--gold);">Events</a></li>
@@ -240,5 +242,6 @@
   buttons.forEach(b=>b.addEventListener('click',apply));apply();
 })().catch(error=>console.warn('CMS event listing unavailable',error));
 </script>
+<script defer src="/js/mobile-nav.js"></script>
 </body>
 </html>
