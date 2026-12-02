@@ -112,7 +112,42 @@
   <span class="lightbox-counter" id="lightbox-counter"></span>
 </div>
 <script>
-const photos=['../logos/baukarussellxmontblanc-00001.jpg','../logos/baukarussellxmontblanc-00148.jpg'];
+let photos=['../logos/baukarussellxmontblanc-00001.jpg','../logos/baukarussellxmontblanc-00148.jpg'];
+/* Use existing published CMS gallery, without accessing private drafts. */
+(async()=>{
+ try{
+  const response=await fetch('/events-data.json',{cache:'no-store'});
+  if(!response.ok)return;
+  const events=await response.json();
+  if(!Array.isArray(events))return;
+  const event=events.find(e=>e.slug==='baukarussell-meets-montblanc');
+  if(!event||!Array.isArray(event.gallery)||!event.gallery.length)return;
+  const clean=value=>typeof value==='string'
+   && value.startsWith('/events/montblanc/')
+   && !value.includes('..')&&!value.includes('?')&&!value.includes('#')?value:'';
+  const imagePaths=event.gallery.map(clean).filter(Boolean);
+  if(!imagePaths.length)return;
+  const grid=document.querySelector('.gallery-grid');
+  if(!grid)return;
+  const fragment=document.createDocumentFragment();
+  imagePaths.forEach((src,index)=>{
+   const button=document.createElement('button');
+   button.type='button';button.className='gallery-item';
+   button.setAttribute('aria-label','Foto '+(index+1)+' vergrössern');
+   const img=document.createElement('img');
+   img.src=src;img.alt='Baukarussell meets Montblanc, Impression '+(index+1);
+   img.loading='lazy';
+   button.append(img);
+   button.addEventListener('click',()=>openLightbox(index));
+   fragment.append(button);
+  });
+  photos=imagePaths;
+  grid.replaceChildren(fragment);
+  if(document.getElementById('lightbox').classList.contains('active')){
+   currentIndex=0;updateLightbox();
+  }
+ }catch(error){console.warn('Montblanc Galerie: bestehende Bilder werden angezeigt.',error);}
+})();
 let currentIndex=0;
 function openLightbox(index){currentIndex=index;updateLightbox();document.getElementById('lightbox').classList.add('active');}
 function updateLightbox(){document.getElementById('lightbox-img').src=photos[currentIndex];document.getElementById('lightbox-counter').textContent=(currentIndex+1)+' / '+photos.length;}
