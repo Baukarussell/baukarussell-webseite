@@ -15,7 +15,19 @@ for (const name of names) {
     if (field) {
       if (field[1] === 'galerie' || field[1] === 'gallery') {inGallery=true;continue;}
       inGallery=false;
-      event[field[1]] = field[2].trim().replace(/^["']|["']$/g,'');
+      const value=field[2].trim();
+      if(field[1]==='partners_data'){
+        try{
+          const entries=JSON.parse(decodeURIComponent(value));
+          if(Array.isArray(entries))event.partners=entries.filter(p=>p&&typeof p.name==='string'
+            &&typeof p.role==='string').slice(0,50).map(p=>({role:p.role,name:p.name,
+            url:typeof p.url==='string'&&/^https?:\/\//.test(p.url)?p.url:''}));
+        }catch(_){/* Retain existing entries without partner metadata. */}
+      }else{
+        let parsed=value;
+        if(value.startsWith('"')){try{parsed=JSON.parse(value)}catch(_){}}
+        event[field[1]]=parsed;
+      }
     } else if (inGallery) {
       const item = line.match(/^\s*-\s*(?:image:\s*)?(.+)$/) || line.match(/^\s*image:\s*(.+)$/);
       if (item) event.gallery.push(item[1].trim().replace(/^["']|["']$/g,''));
