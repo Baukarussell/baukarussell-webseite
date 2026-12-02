@@ -46,7 +46,8 @@ export async function onRequestPost({request,env}){
   if(!Array.isArray(d.images)||d.images.length>120||!Array.isArray(d.partners)||d.partners.length>50)
    return json({error:'Ungültige Eventdaten.'},400);
   const media=src=>typeof src==='string'&&src.length<350&&/^\/(?:logos|events|uploads)\//.test(src)&&!src.includes('..')&&!src.includes('?')&&!src.includes('#');
-  if((d.cover&&!media(d.cover))||d.images.some(x=>!media(x)))return json({error:'Einige Bilder sind nicht dauerhaft gespeichert.'},400);
+  if(!d.cover)return json({error:'Bitte vor der Testveröffentlichung ein eigenes Titelbild hochladen.'},400);
+  if(!media(d.cover)||d.images.some(x=>!media(x)))return json({error:'Einige Bilder sind nicht dauerhaft gespeichert.'},400);
   if(d.partners.some(p=>!p||typeof p.name!=='string'||typeof p.role!=='string'))return json({error:'Ungültige Partnerangaben.'},400);
   const ghUrl='https://api.github.com/repos/'+BK_REPO+'/contents/events/'+encodeURIComponent(slug)+'.md';
   const headers={Authorization:'Bearer '+session.token,Accept:'application/vnd.github+json',
@@ -54,7 +55,19 @@ export async function onRequestPost({request,env}){
    'Content-Type':'application/json'};
   const present=await fetch(ghUrl+'?ref='+encodeURIComponent(BK_BRANCH),{headers,redirect:'manual'});
   let sha='';
-  if(present.ok){const existing=await present.json();sha=existing.sha;}
+  if(present.ok){
+   const existing=await present.json();sha=existing.sha;
+   // Never silently erase unknown frontmatter settings from an existing file.
+   try{
+    const bytes=Uint8Array.from(atob(String(existing.content||'').replace(/\s+/g,'')),c=>c.charCodeAt(0));
+    const source=new TextDecoder().decode(bytes);
+    const block=source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
+    if(!block)return json({error:'Die bestehende Eventdatei hat ein unbekanntes Format. Kein Überschreiben.'},409);
+    const fields=block[1].split(/\r?\n/).filter(x=>/^[A-Za-z_]+:/.test(x)).map(x=>x.split(':')[0]);
+    const allowed=new Set(['title','subtitle','location','date','time','image','galerie','gallery','partners_data']);
+    if(fields.some(x=>!allowed.has(x)))return json({error:'Der Event enthält zusätzliche Angaben, die zuerst geprüft werden müssen. Kein Überschreiben.'},409);
+   }catch(_){return json({error:'Bestehende Eventdatei konnte nicht sicher gelesen werden.'},502)}
+  }
   else if(present.status!==404)return json({error:'GitHub Eventquelle konnte nicht geprüft werden.'},502);
   // New drafts may only create absent files; existing drafts must match exactly.
   if(sha!==String(d.sourceSha||''))return json({error:'Der Event wurde seit dem letzten Speichern in GitHub geändert. Bitte Original neu öffnen und Änderungen prüfen.'},409);
