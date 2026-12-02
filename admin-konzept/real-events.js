@@ -54,7 +54,12 @@
    edit.type='button';edit.className='real-event-edit';
    edit.textContent='Im Editor öffnen ↗';
    edit.addEventListener('click',()=>{if(window.BKAdmin?.openSourceEvent)window.BKAdmin.openSourceEvent(event);});
-   info.append(title,meta,open,edit,link);row.append(img(event.image,title.textContent),info);
+   if(event.sourceType==='private-draft'){
+     const badge=document.createElement('span');badge.textContent='Privater Entwurf · noch nicht veröffentlicht';
+     badge.style.cssText='display:block;font-size:11px;color:#9b784d;margin:8px 0;';
+     info.append(title,meta,badge,edit);
+   }else info.append(title,meta,open,edit,link);
+   row.append(img(event.image||event.cover,title.textContent),info);
    return row;
  }
  function showDetails(event){
@@ -122,6 +127,18 @@
        const info=document.createElement('p');info.className='real-events-hint';info.textContent='Noch keine lesbaren Eventdateien im Testbranch.';list.append(info);
      }
      for(const event of result.data.events)list.append(createCard(event));
+     // A newly created event is only in the private KV until explicitly published.
+     const saved=await get('/admin-api/event-drafts');
+     if(saved.ok&&Array.isArray(saved.data.drafts)){
+       const drafts=saved.data.drafts;
+       if(drafts.length){
+         const headline=document.createElement('h3');
+         headline.textContent='Meine gespeicherten Evententwürfe ('+drafts.length+')';
+         headline.style.cssText='font:500 22px Cormorant Garamond,Georgia,serif;margin:22px 0 10px;';
+         list.prepend(headline);
+         for(const draft of drafts)list.append(createCard(draft));
+       }
+     }
    }catch(_){
      message('Die GitHub Datenquelle ist momentan nicht erreichbar.','error');
    }finally{busy=false;refresh.disabled=false;}
