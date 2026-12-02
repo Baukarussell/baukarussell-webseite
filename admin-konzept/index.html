@@ -147,6 +147,19 @@ h1{font:500 clamp(30px,3.4vw,45px)/1.12 'Cormorant Garamond',Georgia,serif;margi
 @media(max-width:900px){.topbar{height:auto;min-height:66px}.sidebar .brand{height:auto}.pages-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.pages-grid{grid-template-columns:1fr}.page-preview-content{padding:30px 21px}}
 
+.cover-position-dialog{position:fixed;inset:0;z-index:10050;background:#14130fda;display:flex;align-items:center;justify-content:center;padding:18px}
+.cover-position-panel{background:#faf9f5;width:min(94vw,660px);max-height:94vh;overflow:auto;border-radius:12px;padding:24px}
+.cover-position-panel h2{font:500 30px 'Cormorant Garamond',Georgia,serif;margin:0 0 9px}
+.cover-position-stage{height:clamp(170px,35vw,300px);margin:18px 0;overflow:hidden;background:#e9e5dd;touch-action:none;cursor:grab}
+.cover-position-stage:active{cursor:grabbing}
+.cover-position-stage img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.cover-position-controls{display:grid;gap:12px}
+.cover-position-controls label{font-size:12px;display:grid;grid-template-columns:95px 1fr;align-items:center;gap:10px}
+.cover-position-controls input{width:100%;accent-color:#a98d64}
+.cover-position-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:20px}
+.preview-image{overflow:hidden}
+.preview-image img{display:block}
+@media(max-width:620px){.cover-position-panel{padding:16px}.cover-position-controls label{grid-template-columns:1fr;gap:3px}}
 /* Event gallery: GitHub photo import and accessible ordering (test only). */
 .github-gallery-import{background:#faf8f4;border:1px solid #eee6d7;border-radius:8px;padding:12px;margin-bottom:15px}
 .github-gallery-import .help{margin:7px 0 0}
@@ -603,7 +616,8 @@ body.gallery-zoom-active{overflow:hidden}
 <p class="help">Text markieren und in der kompakten Formatleiste gestalten. Zwischenüberschriften und Aufzählungen bleiben verfügbar.</p></div>
 </div>
 <div class="panel-body hidden" id="tab-gallery">
-<div class="field"><label>Titelbild</label><div class="cover-control"><img id="cover-small" src="/logos/baukarussellxmontblanc-00148.jpg" alt="Aktuelles Titelbild"><div><strong>Aktuelles Titelbild</strong><p class="help">Du kannst ein anderes Bild auswählen oder eines aus deiner Galerie als Titelbild festlegen.</p><button type="button" class="btn small" id="change-cover">Bild ändern</button><input id="cover-upload" type="file" accept="image/*" class="hidden"></div></div></div>
+<div class="field"><label>Titelbild</label><div class="cover-control"><img id="cover-small" src="/logos/baukarussellxmontblanc-00148.jpg" alt="Aktuelles Titelbild"><div><strong>Aktuelles Titelbild</strong><p class="help">Du kannst ein anderes Bild auswählen oder eines aus deiner Galerie als Titelbild festlegen.</p><button type="button" class="btn small" id="change-cover">Bild ändern</button> <button type="button" class="btn small" id="edit-cover-position">Bild bearbeiten</button><input id="cover-upload" type="file" accept="image/*" class="hidden"></div></div></div>
+<div id="cover-position-dialog" class="cover-position-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="cover-position-title"><div class="cover-position-panel"><h2 id="cover-position-title">Titelbild ausrichten</h2><p class="help">Verschiebe das Foto mit der Maus oder dem Finger. Mit den Reglern kannst du den Ausschnitt fein einstellen. Die Originaldatei bleibt unverändert.</p><div id="cover-position-stage" class="cover-position-stage"><img id="cover-position-image" alt="Titelbild bearbeiten" draggable="false"></div><div class="cover-position-controls"><label>Horizontal <input id="cover-position-x" type="range" min="0" max="100" value="50"></label><label>Vertikal <input id="cover-position-y" type="range" min="0" max="100" value="50"></label><label>Zoom <input id="cover-position-zoom" type="range" min="100" max="200" step="5" value="100"></label></div><div class="cover-position-actions"><button type="button" class="btn" id="cover-position-reset">Zurücksetzen</button><button type="button" class="btn" id="cover-position-cancel">Abbrechen</button><button type="button" class="btn dark" id="cover-position-apply">Übernehmen</button></div></div></div>
 <div class="tile-head"><strong>Fotogalerie <span class="gallery-photo-count" id="gallery-photo-count" aria-live="polite">0 Fotos</span></strong><small>Ziehen oder mit den Pfeilen sortieren</small></div>
 <p class="help">Foto anklicken, um es gross anzusehen. Mit den Pfeilen durch die Fotos blättern.</p>
 <div id="github-gallery-import" class="github-gallery-import hidden"><button type="button" class="btn small" id="github-gallery-sync">Fotos aus GitHub übernehmen</button><p class="help">Aktuelle Fotos aus GitHub laden. Texte bleiben unverändert. Danach «Entwurf speichern» klicken.</p><p id="github-gallery-status" class="github-gallery-status hidden" role="status" aria-live="polite"></p></div>
@@ -648,6 +662,35 @@ montblanc:{title:'Baukarussell x Montblanc',slogan:'Eleganz trifft auf besondere
 test:{title:'Baukarussell Test Event',slogan:'Ein besonderer Abend voller Begegnungen',date:'2026-11-20',time:'18:00',location:'Zürich',text:'Dies ist ein Testevent zur Überprüfung der neuen Baukarussell Webseite und des Redaktionssystems.',cover:photo,images:[photo],partners:[]}
 };
 let current=null,currentKey=null,align='left',dragIndex=null;
+const coverDefaults=()=>({x:50,y:50,zoom:100});
+function cleanCoverPosition(value){
+ const d=coverDefaults();if(!value||typeof value!=='object')return d;
+ for(const name of Object.keys(d)){const n=Number(value[name]);if(Number.isFinite(n))d[name]=Math.max(name==='zoom'?100:0,Math.min(name==='zoom'?200:100,Math.round(n)));}
+ return d;
+}
+function setCoverAppearance(image,position){
+ const p=cleanCoverPosition(position);
+ image.style.objectPosition=p.x+'% '+p.y+'%';
+ image.style.transform='scale('+(p.zoom/100)+')';
+ image.style.transformOrigin='center';
+}
+let coverWorking=null,coverPointer=null;
+function drawCoverEditor(){
+ if(!coverWorking)return;
+ for(const key of ['x','y','zoom'])$('cover-position-'+key).value=coverWorking[key];
+ setCoverAppearance($('cover-position-image'),coverWorking);
+}
+function closeCoverEditor(){
+ $('cover-position-dialog').classList.add('hidden');coverWorking=null;coverPointer=null;
+}
+function openCoverEditor(){
+ if(!current?.cover){toast('Bitte zuerst ein Titelbild auswählen.');return;}
+ coverWorking=cleanCoverPosition(current.coverPosition);
+ $('cover-position-image').src=current.cover;drawCoverEditor();
+ $('cover-position-dialog').classList.remove('hidden');
+ $('cover-position-x').focus();
+}
+
 let galleryZoomIndex=0,galleryZoomFocus=null;
 function showGalleryZoom(){
  if(!current||!Array.isArray(current.images)||!current.images.length){closeGalleryZoom();return;}
@@ -754,7 +797,7 @@ function openEditor(key){
  align=current.textAlign||'left';
  all('[data-align]').forEach(b=>b.classList.toggle('active',b.dataset.align===align));
  $('e-title').value=current.title;$('e-slogan').value=current.slogan;$('e-date').value=current.date;$('e-time').value=current.time;
- $('e-location').value=current.location;$('e-text').value=current.text;$('cover-small').src=current.cover||'/admin/brand.svg';$('p-image').src=current.cover||'/admin/brand.svg';
+ $('e-location').value=current.location;$('e-text').value=current.text;$('cover-small').src=current.cover||'/admin/brand.svg';$('p-image').src=current.cover||'/admin/brand.svg';setCoverAppearance($('cover-small'),current.coverPosition);setCoverAppearance($('p-image'),current.coverPosition);
  const source=Boolean(current.sourceSlug);
  $('editor-heading').textContent=source?'GitHub Event bearbeiten':key==='new'?'Neues Event':'Event bearbeiten';
  $('demo-save').textContent=source||key==='new'?'Entwurf speichern':'Lokal merken';
@@ -784,7 +827,7 @@ async function openSourceEvent(event){
    location:event.location||'',text:event.text||'',cover:event.cover||photo,
    images:Array.isArray(event.images)?event.images.slice():[],
    partners:Array.isArray(event.partners)?event.partners.slice():[],
-   sourceSlug:event.slug,sourceSha:event.sourceSha||'',sourceType:'private-draft',textAlign:'left'
+   sourceSlug:event.slug,sourceSha:event.sourceSha||'',sourceType:'private-draft',coverPosition:cleanCoverPosition(event.coverPosition),textAlign:'left'
   };
   openEditor(key);setEditorStatus(key,'savedRemote');
   $('source-draft-status').textContent='Privaten Entwurf geöffnet. Noch nicht veröffentlicht.';
@@ -796,7 +839,7 @@ async function openSourceEvent(event){
    date:String(event.date||'').slice(0,10),time:sourceEventTime(event),
    location:event.location||'',text:event.body||'',cover:event.image||photo,
    images:Array.isArray(event.gallery)?event.gallery.slice():[],partners:Array.isArray(event.partners)?event.partners.slice():[],
-   sourceSlug:event.slug,sourceSha:event.sha||'',sourceType:'github',textAlign:'left'
+   sourceSlug:event.slug,sourceSha:event.sha||'',sourceType:'github',coverPosition:cleanCoverPosition(event.coverPosition),textAlign:'left'
  };
  if(!hadLocal)models[key]=source;
  openEditor(key);
@@ -850,6 +893,7 @@ async function syncGithubGallery(){
   const images=[cover,...gallery].filter((src,i,array)=>src&&array.indexOf(src)===i);
   current.images=images.filter(src=>src!==cover);
   if(cover)current.cover=cover;
+  if(cover)current.coverPosition=coverDefaults();
   current.sourceSha=event.sha||current.sourceSha;
   rememberChange();render();
   $('source-draft-status').textContent=images.length+' Fotos aus GitHub übernommen. Texte unverändert. Jetzt «Entwurf speichern» klicken. Nichts veröffentlicht.';
@@ -887,7 +931,7 @@ async function saveSourceDraft(){
  const body={
    slug:item.sourceSlug,title:item.title,slogan:item.slogan||'',date:item.date||'',
    time:item.time||'',location:item.location||'',text:item.text||'',textAlign:item.textAlign||align,
-   sourceSha:item.sourceSha||'',cover:item.cover||'',images:item.images.slice(),
+   sourceSha:item.sourceSha||'',cover:item.cover||'',coverPosition:cleanCoverPosition(item.coverPosition),images:item.images.slice(),
    partners:item.partners.map(x=>typeof x==='string'?{role:'partner',name:x,url:''}:{...x})
  };
  const fingerprint=JSON.stringify(item);
@@ -934,7 +978,7 @@ $('p-location').textContent=current.location;
 let d=current.date?new Date(current.date+'T12:00:00'):null;
 $('p-date').textContent=d&&!isNaN(d.getTime())?new Intl.DateTimeFormat('de-CH',{day:'2-digit',month:'long',year:'numeric'}).format(d):'DATUM';
 renderTextPreview();$('p-text').style.textAlign=align;
-$('cover-small').src=current.cover||'/admin/brand.svg';$('p-image').src=current.cover||'/admin/brand.svg';
+$('cover-small').src=current.cover||'/admin/brand.svg';$('p-image').src=current.cover||'/admin/brand.svg';setCoverAppearance($('cover-small'),current.coverPosition);setCoverAppearance($('p-image'),current.coverPosition);
 renderPartnerPreview();
 $('gallery-preview').replaceChildren(...current.images.map(src=>{const im=document.createElement('img');im.src=src;im.alt='Event Impression';return im;}));
 $('gallery-photo-count').textContent=current.images.length+' '+(current.images.length===1?'Foto':'Fotos');
@@ -942,7 +986,7 @@ const editor=$('gallery-editor');editor.replaceChildren();
 current.images.forEach((src,i)=>{
 const tile=document.createElement('div');tile.className='media-tile';tile.draggable=true;tile.title='Zum Sortieren ziehen';const img=document.createElement('img');img.src=src;img.alt='Galeriefoto '+(i+1);img.draggable=false;img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Foto '+(i+1)+' vergrössern');img.title='Foto vergrössern';img.onclick=()=>openGalleryZoom(i);img.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openGalleryZoom(i);}};tile.append(img);
 const zoomButton=document.createElement('button');zoomButton.type='button';zoomButton.className='gallery-open';zoomButton.textContent='⤢';zoomButton.title='Foto vergrössern';zoomButton.setAttribute('aria-label','Foto '+(i+1)+' vergrössern');zoomButton.draggable=false;zoomButton.onclick=ev=>{ev.stopPropagation();openGalleryZoom(i);};tile.append(zoomButton);
-const asCover=document.createElement('button');asCover.type='button';asCover.className='as-cover';asCover.textContent=src===current.cover?'✓ Titelbild':'Als Titelbild';asCover.onclick=()=>{current.cover=src;rememberChange();render();toast('Titelbild in der Designvorschau geändert.');};tile.append(asCover);const remove=document.createElement('button');remove.className='corner';remove.textContent='×';remove.title='Foto aus Entwurf entfernen';remove.onclick=()=>{current.images.splice(i,1);rememberChange();render();};tile.append(remove);
+const asCover=document.createElement('button');asCover.type='button';asCover.className='as-cover';asCover.textContent=src===current.cover?'✓ Titelbild':'Als Titelbild';asCover.onclick=()=>{current.cover=src;current.coverPosition=coverDefaults();rememberChange();render();toast('Titelbild in der Designvorschau geändert.');};tile.append(asCover);const remove=document.createElement('button');remove.className='corner';remove.textContent='×';remove.title='Foto aus Entwurf entfernen';remove.onclick=()=>{current.images.splice(i,1);rememberChange();render();};tile.append(remove);
 const order=document.createElement('div');order.className='gallery-order-controls';
 for(const [step,symbol,label] of [[-1,'←','Foto nach links verschieben'],[1,'→','Foto nach rechts verschieben']]){
  const move=document.createElement('button');move.type='button';move.textContent=symbol;move.title=label;move.setAttribute('aria-label',label+' ('+(i+1)+' von '+current.images.length+')');
@@ -1115,6 +1159,32 @@ all('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 all('[data-format]').forEach(b=>b.onclick=()=>formatSelection(b.dataset.format));
 ['title','slogan','date','time','location','text'].forEach(key=>{$('e-'+key).addEventListener('input',e=>{current[key]=e.target.value;rememberChange();render()})});
 all('[data-align]').forEach(b=>b.onclick=()=>{align=b.dataset.align;current.textAlign=align;rememberChange();all('[data-align]').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('edit-cover-position').onclick=openCoverEditor;
+$('cover-position-cancel').onclick=closeCoverEditor;
+$('cover-position-apply').onclick=()=>{
+ if(!current||!coverWorking)return;
+ current.coverPosition=cleanCoverPosition(coverWorking);closeCoverEditor();rememberChange();render();
+ toast('Bildausrichtung übernommen. Bitte Entwurf speichern.');
+};
+$('cover-position-reset').onclick=()=>{coverWorking=coverDefaults();drawCoverEditor();};
+for(const key of ['x','y','zoom'])$('cover-position-'+key).addEventListener('input',event=>{
+ if(!coverWorking)return;coverWorking[key]=Number(event.target.value);drawCoverEditor();
+});
+$('cover-position-dialog').addEventListener('pointerdown',event=>{if(event.target===$('cover-position-dialog'))closeCoverEditor();});
+$('cover-position-stage').addEventListener('pointerdown',event=>{
+ if(!coverWorking||event.button!==0)return;
+ coverPointer={id:event.pointerId,x:event.clientX,y:event.clientY,px:coverWorking.x,py:coverWorking.y};
+ event.currentTarget.setPointerCapture(event.pointerId);
+});
+$('cover-position-stage').addEventListener('pointermove',event=>{
+ const p=coverPointer;if(!p||p.id!==event.pointerId||!coverWorking)return;
+ const rect=event.currentTarget.getBoundingClientRect();
+ coverWorking.x=Math.max(0,Math.min(100,Math.round(p.px-(event.clientX-p.x)*100/Math.max(1,rect.width))));
+ coverWorking.y=Math.max(0,Math.min(100,Math.round(p.py-(event.clientY-p.y)*100/Math.max(1,rect.height))));
+ drawCoverEditor();
+});
+for(const name of ['pointerup','pointercancel'])$('cover-position-stage').addEventListener(name,()=>{coverPointer=null;});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('cover-position-dialog').classList.contains('hidden'))closeCoverEditor();});
 $('partner-add').onclick=()=>{current.partners.push({role:'partner',name:'',url:''});rememberChange();render();$('partner-list').lastElementChild.querySelector('input').focus();};
 $('gallery-lightbox-close').onclick=closeGalleryZoom;
 $('gallery-lightbox-prev').onclick=()=>{galleryZoomIndex--;showGalleryZoom();};
