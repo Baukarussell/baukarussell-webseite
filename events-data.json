@@ -1,5 +1,26 @@
 [
   {
+    "slug": "baukarussell-test-event-2027-01-15",
+    "title": "Baukarussell Test Event",
+    "subtitle": "",
+    "date": "2027-01-15",
+    "time": "18:00",
+    "location": "",
+    "image": "/events/uploads/baukarussell-test-event-2027-01-15-BaukarussellxMontblanc-00054-Baukarussell--80775b8f-fc2.jpg",
+    "coverPosition": {
+      "x": 50,
+      "y": 50,
+      "zoom": 100,
+      "fit": "cover"
+    },
+    "gallery": [
+      "/events/uploads/baukarussell-test-event-2027-01-15-BaukarussellxMontblanc-00054-Baukarussell--80775b8f-fc2.jpg"
+    ],
+    "partners": [],
+    "body": "",
+    "year": "2027"
+  },
+  {
     "slug": "baukarussell-meets-montblanc",
     "body": "Ein Abend, der von zeitloser Eleganz, inspirierenden Gesprächen und wertvollen Begegnungen geprägt war.\n\nIn der exklusiven Atmosphäre der Montblanc Boutique durften wir gemeinsam mit unseren Gästen besondere Momente erleben und unser Netzwerk in stilvollem Rahmen pflegen.\n\nEin herzliches Dankeschön an Montblanc für die wundervolle Gastfreundschaft und die ausgezeichnete Zusammenarbeit sowie an alle Gäste, Partner und Mitglieder, die diesen Abend mit ihrer Präsenz bereichert haben.\n\nWir blicken auf einen unvergesslichen Anlass zurück und freuen uns auf viele weitere besondere Begegnungen im Zeichen von Qualität, Vertrauen und gemeinsamen Werten.",
     "gallery": [
