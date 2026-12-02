@@ -67,10 +67,35 @@ export async function onRequestPost({request,env}){
   if(!response.ok)return json({error:'GitHub Eventveröffentlichung fehlgeschlagen ('+response.status+').'},502);
   const saved=await response.json();
   if(!saved?.commit?.sha||!saved?.content?.sha)return json({error:'GitHub Rückmeldung unvollständig.'},502);
+  // Keep the draft's SHA in sync before touching the public index. If the index
+  // update later fails, the same draft can safely retry without overwriting others.
   let draftSynced=true;
   try{await kv.put(key,JSON.stringify({...d,sourceSha:saved.content.sha,publishedTestAt:new Date().toISOString()}))}
   catch(_){draftSynced=false}
-  return json({published:true,testOnly:true,livePublished:false,slug,branch:BK_BRANCH,
-   commit:saved.commit.sha,sourceSha:saved.content.sha,draftSynced});
+  const listUrl='https://api.github.com/repos/'+BK_REPO+'/contents/events-data.json';
+  const previous=await fetch(listUrl+'?ref='+encodeURIComponent(BK_BRANCH),{headers,redirect:'manual'});
+  if(!previous.ok)return json({error:'Eventdatei gesichert, aber die öffentliche Eventliste konnte nicht geladen werden. Bitte erneut veröffentlichen.',sourceSha:saved.content.sha,partial:true},502);
+  const oldIndex=await previous.json();
+  let entries;
+  try{
+   const binary=atob(String(oldIndex.content||'').replace(/\\s+/g,''));
+   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+   entries=JSON.parse(new TextDecoder().decode(bytes));
+  }catch(_){return json({error:'Eventdatei gesichert, aber Eventliste ist nicht lesbar. Keine Überschreibung durchgeführt.',sourceSha:saved.content.sha,partial:true},502)}
+  if(!Array.isArray(entries))return json({error:'Eventliste hat ein unerwartetes Format. Keine Überschreibung durchgeführt.',sourceSha:saved.content.sha,partial:true},502);
+  const publicEvent={slug,title:d.title,subtitle:d.slogan,date:d.date,time:d.time,
+   location:d.location,image:d.cover||'',gallery:d.images,partners:d.partners,body:d.text,year:d.date.slice(0,4)};
+  const next=entries.filter(e=>e&&e.slug!==slug);
+  next.push(publicEvent);
+  next.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const publishedIndex=await fetch(listUrl,{method:'PUT',headers,redirect:'manual',body:JSON.stringify({
+   message:'Refresh public event list for '+slug+' on TEST',
+   branch:BK_BRANCH,sha:oldIndex.sha,content:encode(JSON.stringify(next,null,2)+'\\n')
+  })});
+  if(!publishedIndex.ok)return json({error:'Eventdatei wurde gespeichert, aber die Eventliste noch nicht aktualisiert. Bitte erneut veröffentlichen.',sourceSha:saved.content.sha,partial:true},502);
+  const indexResult=await publishedIndex.json();
+  if(!indexResult?.content?.sha||!indexResult?.commit?.sha)return json({error:'Eventliste wurde nicht bestätigt.',sourceSha:saved.content.sha,partial:true},502);
+  return json({published:true,indexed:true,testOnly:true,livePublished:false,slug,branch:BK_BRANCH,
+   commit:indexResult.commit.sha,sourceSha:saved.content.sha,draftSynced});
  }catch(_){return json({error:'Event konnte nicht im Testbranch veröffentlicht werden.'},503)}
 }
