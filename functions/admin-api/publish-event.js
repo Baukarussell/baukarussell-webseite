@@ -16,6 +16,7 @@ function sourceFromDraft(d){
   'date: '+d.date,
   'time: '+(d.time||'18:00'),
   'image: '+scalar(d.cover||''),
+  'cover_position: '+encodeURIComponent(JSON.stringify(d.coverPosition||{x:50,y:50,zoom:100})),
   'galerie:'
  ];
  for(const image of d.images)header.push('  - image: '+scalar(image));
@@ -67,7 +68,7 @@ export async function onRequestPost({request,env}){
     const block=source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
     if(!block)return json({error:'Die bestehende Eventdatei hat ein unbekanntes Format. Kein Überschreiben.'},409);
     const fields=block[1].split(/\r?\n/).filter(x=>/^[A-Za-z_]+:/.test(x)).map(x=>x.split(':')[0]);
-    const allowed=new Set(['title','subtitle','location','date','time','image','galerie','gallery','partners_data']);
+    const allowed=new Set(['title','subtitle','location','date','time','image','galerie','gallery','partners_data','cover_position']);
     if(fields.some(x=>!allowed.has(x)))return json({error:'Der Event enthält zusätzliche Angaben, die zuerst geprüft werden müssen. Kein Überschreiben.'},409);
    }catch(_){return json({error:'Bestehende Eventdatei konnte nicht sicher gelesen werden.'},502)}
   }
@@ -100,7 +101,7 @@ export async function onRequestPost({request,env}){
   }catch(_){return json({error:'Eventdatei gesichert, aber Eventliste ist nicht lesbar. Keine Überschreibung durchgeführt.',sourceSha:saved.content.sha,partial:true},502)}
   if(!Array.isArray(entries))return json({error:'Eventliste hat ein unerwartetes Format. Keine Überschreibung durchgeführt.',sourceSha:saved.content.sha,partial:true},502);
   const publicEvent={slug,title:d.title,subtitle:d.slogan,date:d.date,time:d.time,
-   location:d.location,image:d.cover||'',gallery:d.images,partners:d.partners,body:d.text,year:d.date.slice(0,4)};
+   location:d.location,image:d.cover||'',coverPosition:d.coverPosition||{x:50,y:50,zoom:100},gallery:d.images,partners:d.partners,body:d.text,year:d.date.slice(0,4)};
   const next=entries.filter(e=>e&&e.slug!==slug);
   next.push(publicEvent);
   next.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
