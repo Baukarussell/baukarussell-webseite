@@ -320,7 +320,7 @@ body.gallery-zoom-active{overflow:hidden}
 <div class="hero-heading"><div><h1>Events verwalten.</h1><p class="sub">Veranstaltungen erstellen, bearbeiten und im Blick behalten.</p></div><button type="button" class="btn dark" id="events-add">＋ Neues Event</button></div>
 <section id="real-events-panel" class="real-events-panel" aria-label="Echte GitHub Eventdateien">
 <div class="real-events-header">
-<div><div class="eyebrow">GITHUB / TESTBRANCH</div><h2>Eventdateien aus GitHub</h2><p>Die Originaldateien bleiben unverändert. Im Editor können private Textentwürfe gespeichert werden. Nichts wird veröffentlicht.</p></div>
+<div><div class="eyebrow">GITHUB / TESTBRANCH</div><h2>Eventdateien aus GitHub</h2><p>Private Evententwürfe speichern. Erst nach ausdrücklicher Bestätigung wird ein Event auf der Testwebsite veröffentlicht. Die Live Webseite bleibt unverändert.</p></div>
 <button type="button" class="btn small" id="real-events-refresh">↻ Erneut prüfen</button>
 </div>
 <div class="real-events-state" id="real-events-state" role="status">Verbindungsprüfung noch ausstehend.</div>
@@ -585,7 +585,7 @@ body.gallery-zoom-active{overflow:hidden}
 <div class="hero-heading"><div><div class="eyebrow">EVENTS / BEARBEITEN</div><h1 id="editor-heading">Event bearbeiten</h1><p class="sub" id="editor-subtitle">Übersichtlich bearbeiten und die Vorschau sofort sehen.</p><div class="editor-save-indicator" id="editor-save-indicator" data-state="original" role="status" aria-live="polite"><span class="editor-save-dot" aria-hidden="true"></span><span id="editor-save-label">Noch keine Änderungen</span></div></div><div class="editor-actions"><button class="btn" id="demo-save">Entwurf sichern</button><button class="btn dark" id="demo-publish">Veröffentlichen</button></div></div>
 <div class="notice" id="editor-notice">Designvorschau: Änderungen bleiben beim Wechsel zwischen den Bereichen in diesem Browserfenster erhalten. <strong>Keine echte Speicherung oder Veröffentlichung.</strong> Neue Fotodateien können beim Neuladen verloren gehen.</div>
 <div class="source-draft-banner hidden" id="source-draft-banner" role="status">
-<strong>GitHub Eventdatei · nicht veröffentlicht</strong>
+<strong>Privater Evententwurf · Live Webseite unverändert</strong>
 <p id="source-draft-status">Dieser Event wurde aus GitHub geladen. Änderungen bleiben bis zur Einrichtung eines privaten Entwurfsspeichers lokal.</p>
 </div>
 <div class="edit-layout">
@@ -757,14 +757,14 @@ function openEditor(key){
  $('e-location').value=current.location;$('e-text').value=current.text;$('cover-small').src=current.cover||'/admin/brand.svg';$('p-image').src=current.cover||'/admin/brand.svg';
  const source=Boolean(current.sourceSlug);
  $('editor-heading').textContent=source?'GitHub Event bearbeiten':key==='new'?'Neues Event':'Event bearbeiten';
- $('demo-save').textContent=source?'Entwurf speichern':'Lokal merken';
- $('demo-publish').textContent=source?'Veröffentlichen (Test)':'Veröffentlichen';
+ $('demo-save').textContent=source||key==='new'?'Entwurf speichern':'Lokal merken';
+ $('demo-publish').textContent=source||key==='new'?'Veröffentlichen (Test)':'Veröffentlichen';
  $('demo-save').classList.toggle('hidden',!source);
  $('source-draft-banner').classList.toggle('hidden',!source);
  $('github-gallery-import').classList.toggle('hidden',!source);
  $('editor-notice').textContent=source
-  ?'GitHub Event als privater Entwurf. Texte und vorhandene Bildpfade lassen sich mit «Entwurf speichern» sichern. Neu ausgewählte Fotodateien bleiben vorerst nur in der Vorschau. Nichts wird veröffentlicht.'
-  :'Designvorschau: Änderungen bleiben in diesem Browserfenster erhalten. Keine echte Speicherung oder Veröffentlichung. Neue Fotodateien können beim Neuladen verloren gehen.';
+  ?'Privater Evententwurf. Neue Fotos können mit Bestätigung im öffentlichen GitHub Testbranch dauerhaft gespeichert werden. «Veröffentlichen (Test)» aktualisiert ausschliesslich die Testwebsite. Die Live Webseite bleibt unverändert.'
+  :key==='new'?'Neuer Event: Bitte Name und Datum eingeben, danach «Entwurf speichern» wählen. Erst danach Fotos dauerhaft hochladen und den Event auf der Testwebsite veröffentlichen.' : 'Designvorschau: Änderungen bleiben in diesem Browserfenster erhalten. Keine echte Speicherung oder Veröffentlichung.';
  setTab('info');render();page('editor');
  setEditorStatus(key,editorStatuses[key]||(restoredDraftKeys.has(key)?'local':'original'));
 }
