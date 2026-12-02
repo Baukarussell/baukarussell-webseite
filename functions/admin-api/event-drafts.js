@@ -23,6 +23,6 @@ export async function onRequestGet({request,env}){
     sourceSha:data.sourceSha||'',savedAt:data.savedAt||'',sourceType:'private-draft'});
   }
   results.sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt)));
-  return json({drafts:results,truncated:!!names.list_complete===false});
+  return json({drafts:results,truncated:names.list_complete===false});
  }catch(_){return json({error:'Private Evententwürfe konnten nicht geladen werden.'},503);}
 }
