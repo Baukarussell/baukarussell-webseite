@@ -1209,7 +1209,13 @@ $('demo-publish').onclick=async()=>{
    headers:{'Content-Type':'application/json','X-BK-CSRF':session.csrf},
    body:JSON.stringify({slug,confirm:'publish-test-event'})});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||!result.published)throw Error(result.error||'Testveröffentlichung nicht möglich.');
+  if(!response.ok||!result.published){
+   if(result.partial&&/^[a-f0-9]{40}$/.test(result.sourceSha||'')){
+    current.sourceSha=result.sourceSha;
+    rememberChange();
+   }
+   throw Error(result.error||'Testveröffentlichung nicht möglich.');
+  }
   current.sourceSha=result.sourceSha;rememberChange();setEditorStatus(currentKey,'savedRemote');
   $('source-draft-status').textContent='Auf TESTWEBSITE veröffentlicht. Nicht live. GitHub Revision '+result.commit.slice(0,8)+'.';
   toast('Event auf Testwebsite veröffentlicht. Live bleibt unverändert.');
