@@ -46,7 +46,12 @@ function parseEvent(raw,filename,sha) {
         continue;
       }
       galleryMode=false;
-      if(['title','subtitle','location','date','image','time'].includes(name))data[name]=unquote(value);
+      if(name==='partners_data'){
+        try{
+          const partners=JSON.parse(decodeURIComponent(value));
+          if(Array.isArray(partners))data.partners=partners.filter(p=>p&&typeof p.name==='string'&&typeof p.role==='string').slice(0,50);
+        }catch(_){/* Older events have no partner metadata. */}
+      }else if(['title','subtitle','location','date','image','time'].includes(name))data[name]=unquote(value);
       continue;
     }
     if(galleryMode) {
@@ -74,6 +79,7 @@ function parseEvent(raw,filename,sha) {
     time:String(data.time||'').slice(0,20),
     image:normalizeAsset(data.image),
     gallery:gallery.map(normalizeAsset).filter(Boolean).slice(0,100),
+    partners:Array.isArray(data.partners)?data.partners:[],
     body:match[2].trim().slice(0,24000),
     source:'GitHub Testbranch'
   };
