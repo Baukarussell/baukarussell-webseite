@@ -783,7 +783,7 @@ async function openSourceEvent(event){
    title:event.title||'',slogan:event.subtitle||'',
    date:String(event.date||'').slice(0,10),time:sourceEventTime(event),
    location:event.location||'',text:event.body||'',cover:event.image||photo,
-   images:Array.isArray(event.gallery)?event.gallery.slice():[],partners:[],
+   images:Array.isArray(event.gallery)?event.gallery.slice():[],partners:Array.isArray(event.partners)?event.partners.slice():[],
    sourceSlug:event.slug,sourceSha:event.sha||'',sourceType:'github',textAlign:'left'
  };
  if(!hadLocal)models[key]=source;
@@ -1164,7 +1164,7 @@ function prepareNewEventDraft(){
  if(!String(current.title||'').trim()||current.title.trim()==='Neues Event'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(current.date||'')){
   toast('Für einen neuen Event bitte zuerst Name und Datum eingeben.');return false;
  }
- const slug=(current.title||'event').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'')
+ const slug=(current.title||'event').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
   .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'event';
  current.sourceSlug=slug+'-'+current.date;
  current.sourceSha='';
@@ -1185,12 +1185,14 @@ $('demo-publish').onclick=async()=>{
  if(!window.confirm('Diesen Event mit allen Angaben und Fotos ausschliesslich auf der öffentlichen TESTWEBSITE veröffentlichen? Die LIVE Website bleibt unverändert.'))return;
  const button=$('demo-publish');button.disabled=true;button.textContent='Wird vorbereitet ...';
  try{
+  const sourceKey=currentKey,sourceSlug=current.sourceSlug,sourceItem=current;
   await saveSourceDraft();
-  if(!lastSourceSaved)throw Error('Der Entwurf wurde nicht vollständig gespeichert. Keine Veröffentlichung.');
+  if(!lastSourceSaved||currentKey!==sourceKey||current!==sourceItem||current.sourceSlug!==sourceSlug)
+   throw Error('Der Entwurf wurde nicht vollständig gespeichert oder der Editor wurde gewechselt. Keine Veröffentlichung.');
   const sessionResponse=await fetch('/admin-api/session',{credentials:'same-origin',cache:'no-store'});
   const session=await sessionResponse.json().catch(()=>({}));
   if(!sessionResponse.ok||!session.authenticated||!session.csrf)throw Error('GitHub Anmeldung erforderlich.');
-  const slug=current.sourceSlug;
+  const slug=sourceSlug;
   const response=await fetch('/admin-api/publish-event',{method:'POST',credentials:'same-origin',cache:'no-store',
    headers:{'Content-Type':'application/json','X-BK-CSRF':session.csrf},
    body:JSON.stringify({slug,confirm:'publish-test-event'})});
