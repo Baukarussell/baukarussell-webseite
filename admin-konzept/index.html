@@ -715,6 +715,31 @@ function openCoverEditor(){
  drawCoverEditor();
  $('cover-position-x').focus();
 }
+// Restore gallery lightbox functions independently of cover crop tool.
+let galleryZoomIndex=0,galleryZoomFocus=null;
+function showGalleryZoom(){
+ if(!current||!Array.isArray(current.images)||!current.images.length){closeGalleryZoom();return;}
+ galleryZoomIndex=(galleryZoomIndex+current.images.length)%current.images.length;
+ $('gallery-lightbox-image').src=current.images[galleryZoomIndex];
+ $('gallery-lightbox-counter').textContent='Foto '+(galleryZoomIndex+1)+' von '+current.images.length;
+}
+function openGalleryZoom(index){
+ if(!current||!Array.isArray(current.images)||!current.images.length)return;
+ galleryZoomFocus=document.activeElement;
+ galleryZoomIndex=index;
+ $('gallery-lightbox').classList.remove('hidden');
+ document.body.classList.add('gallery-zoom-active');
+ showGalleryZoom();
+ $('gallery-lightbox-close').focus();
+}
+function closeGalleryZoom(){
+ const box=$('gallery-lightbox');
+ if(box.classList.contains('hidden'))return;
+ box.classList.add('hidden');document.body.classList.remove('gallery-zoom-active');
+ $('gallery-lightbox-image').removeAttribute('src');
+ if(galleryZoomFocus&&galleryZoomFocus.isConnected)galleryZoomFocus.focus();
+ galleryZoomFocus=null;
+}
 let editorScrollY=0;
 const editorStatuses=Object.create(null);
 const restoredDraftKeys=new Set();
