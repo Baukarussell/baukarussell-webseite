@@ -72,3 +72,17 @@ Das Admin Konzept bietet für **Events, Mitglieder, Projekte, Startseite und Unt
 4. Events, bestehende Bildgalerien, Impressum, Datenschutz und Kontaktlinks unabhängig von der Mitgliederumstellung testen.
 5. GitHub Branch und Cloudflare Produktionsbereitstellung verifizieren; nach Veröffentlichung erneut kontrollieren.
 6. Bei Problemen den vorherigen `main` Commit als Rollback Referenz sichern und den erfolgreichen Zustand wiederherstellen.
+
+## Planung ab 2. Dezember 2026: R2, Fotogalerien und Zukunftsfunktionen
+
+**Vorstandsinformation ist vorbereitet, aber ausdrücklich noch NICHT versendet.**
+Die Entscheidung über R2 wird mit dem Vorstand zu einem späteren Zeitpunkt besprochen. Ohne diese Entscheidung sind keine kostenpflichtigen Dienste zu aktivieren, keine Vereinskarte zu hinterlegen und keine Produktionseinstellungen zu verändern.
+
+- Die Vereinswebseite (Mitglieder, Events, Projekte) kann im bestehenden kostenlosen Cloudflare Pages Rahmen betrieben werden. Der GitHub Repository `Baukarussell/baukarussell-webseite` ist öffentlich; für den aktuellen Betrieb wird kein GitHub Bezahlplan benötigt.
+- Der Verein rechnet mit ca. vier Events pro Jahr und rund 100 Fotos pro Event. Gäste sollen ihre ausgewählten Fotos in Originalqualität herunterladen können. Darum R2 **langfristig empfohlen, aber keine technische Pflicht für den Livegang**.
+- R2 Standard hat aktuell 10 GB freie monatliche Speichermenge sowie separate freie Vorgangskontingente; darüber gelten Nutzungsgebühren. Preise und Zahlungswege vor einer Vereinsentscheidung erneut auf den offiziellen Cloudflare Seiten prüfen: https://developers.cloudflare.com/r2/pricing/ und https://developers.cloudflare.com/billing/ .
+- Die ZKB Visa Debit Karte des Vereins kommt als Zahlungsmittel grundsätzlich infrage, sofern für Onlinezahlungen freigeschaltet. Nicht ohne Zustimmung hinterlegen.
+- GitHub ist der Code Speicher, R2 wäre langfristig der separate Bildspeicher. Bereits gespeicherte Mitgliedsfotos sind auf dem GitHub Testbranch dauerhaft vorhanden. Neu in der Eventeditor Vorschau gewählte Dateien bleiben aktuell nur im Browser und gehen ohne eine neue Upload Funktion verloren. Die Event Galerie braucht vor dem produktiven Upload neuer Bilder eine echte dauerhafte Speicheranbindung (z. B. GitHub als Übergang oder R2).
+- Eine Kontaktfunktion und eine eventuelle eigene Anmeldeplattform mit Einladungen, Teilnehmenden, Zu- und Absagen (Let's Meet ähnliche Lösung) sind eigenständige spätere Funktionen. R2 ersetzt dafür keine Datenbank oder Zugangskontrolle. Keine Gästelisten im öffentlichen Repository speichern.
+- Neben der eigentlichen Veröffentlichung muss es ein unabhängiges Backup für Medien und relevante Administrationsdaten geben; R2 allein ist kein Backup.
+- Vor dem Livegang: Mitgliederprofile, Links, Mobilansicht, Events, Rechtsseiten, Privatheit der Entwürfe und Cloudflare Produktionsbereitstellung prüfen. Der Livebranch `main` bleibt unverändert, bis ausdrücklich freigegeben.
