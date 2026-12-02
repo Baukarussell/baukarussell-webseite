@@ -39,6 +39,13 @@ function normalizedDraft(input,slug){
   if(fields.time&&!/^\d{2}:\d{2}$/.test(fields.time))return null;
   if(fields.textAlign&&!['left','center','justify'].includes(fields.textAlign))return null;
   if(fields.sourceSha&&!/^[a-f0-9]{40}$/.test(fields.sourceSha))return null;
+  const cp=input.coverPosition??{x:50,y:50,zoom:100};
+  if(!cp||typeof cp!=='object'||Array.isArray(cp))return null;
+  fields.coverPosition={};
+  for(const [name,low,high] of [['x',0,100],['y',0,100],['zoom',100,200]]){
+    const n=cp[name];if(typeof n!=='number'||!Number.isFinite(n)||n<low||n>high)return null;
+    fields.coverPosition[name]=Math.round(n);
+  }
   if(!Array.isArray(input.images)||input.images.length>120)return null;
   fields.cover=fileImage(input.cover);
   if(input.cover&&!fields.cover)return null;
