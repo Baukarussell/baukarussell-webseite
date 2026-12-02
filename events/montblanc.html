@@ -36,6 +36,14 @@
     .event-content { padding: 50px 25px 40px; }
   }
 
+  .partners-section{background:#fff;border-top:1px solid #eee;border-bottom:1px solid #eee;padding:70px 40px}
+  .partners-header{text-align:center;margin-bottom:36px}
+  .partners-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:clamp(25px,3vw,36px);line-height:1.3;color:var(--dark);letter-spacing:.03em}
+  .partners-title::after{content:'';display:block;width:50px;height:1px;background:var(--gold);margin:22px auto 0}
+  .partners-list{max-width:750px;margin:0 auto}
+  .partner-row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:25px;align-items:baseline;padding:18px 0;border-top:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0}
+  .partner-role{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .partner-name{font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--dark)}
   .gallery-section { max-width: 1200px; margin: 0 auto; padding: 60px 40px 100px; }
   .gallery-title { font-family: 'Cormorant Garamond',serif; font-size: 38px; text-align: center; font-weight: 400; margin-bottom: 12px; }
   .gallery-sub { text-align: center; color: var(--gold); letter-spacing: .24em; font-size: 11px; text-transform: uppercase; margin-bottom: 36px; }
@@ -49,7 +57,7 @@
   .lightbox button { position: absolute; background: none; color: white; border: 0; font-size: 38px; cursor: pointer; padding: 15px; }
   .lightbox-close { top: 12px; right: 24px; } .lightbox-prev { left: 12px; } .lightbox-next { right: 12px; }
   .lightbox-counter { position: absolute; bottom: 20px; color: white; font-size: 12px; letter-spacing: .2em; }
-  @media(max-width:650px) { .gallery-grid { grid-template-columns: 1fr; } .gallery-section { padding: 40px 20px 70px; } .lightbox { padding: 25px; } }
+  @media(max-width:650px) { .partners-section{padding:48px 22px} .partner-row{grid-template-columns:1fr;gap:7px} .gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap:10px; } .gallery-section { padding: 40px 20px 70px; } .gallery-item{aspect-ratio:4/3} .lightbox { padding: 25px; } }
 </style>
 <link rel="stylesheet" href="/css/event-photo-download.css">
 </head>
@@ -75,6 +83,17 @@
     <p>In der exklusiven Atmosphäre der Montblanc Boutique durften wir gemeinsam mit unseren Gästen besondere Momente erleben und unser Netzwerk in stilvollem Rahmen pflegen.</p>
     <p>Ein herzliches Dankeschön an Montblanc für die wundervolle Gastfreundschaft und die ausgezeichnete Zusammenarbeit sowie an alle Gäste, Partner und Mitglieder, die diesen Abend mit ihrer Präsenz bereichert haben.</p>
     <p>Wir blicken auf einen unvergesslichen Anlass zurück und freuen uns auf viele weitere besondere Begegnungen im Zeichen von Qualität, Vertrauen und gemeinsamen Werten.</p>
+  </div>
+</section>
+<section class="partners-section" aria-label="Eventpartner">
+  <div class="partners-header">
+    <h2 class="partners-title">Ein herzliches Dankeschön an unsere Eventpartner</h2>
+  </div>
+  <div class="partners-list">
+    <div class="partner-row">
+      <div class="partner-role">Location</div>
+      <div class="partner-name">Montblanc Boutique Zürich</div>
+    </div>
   </div>
 </section>
 <section class="gallery-section" aria-label="Impressionen">
