@@ -42,7 +42,7 @@ dlg.innerHTML=`<div class="bk-photo-panel">
 </div>`;
 document.body.append(dlg);
 const $=id=>dlg.querySelector('#'+id),canvas=$('bk-photo-canvas'),status=$('bk-photo-status');
-let source=null,eventKey=null,drag=null,busy=false;
+let source=null,eventKey=null,photoTarget=null,drag=null,busy=false;
 const defaults=()=>({ratio:'original',zoom:100,rotate:0,horizontal:0,vertical:0,flipx:false,flipy:false,filter:'none',brightness:100,contrast:100,x:50,y:50});
 let state=defaults();
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -89,21 +89,22 @@ function render(target,preview){
  c.restore();
 }
 function draw(){if(!source)return;render(canvas,true);}
-async function open(){
+async function open(target='cover'){
  if(busy)return;
  const item=host()?.get();
- if(!item?.sourceSlug||!item.cover){alert('Bitte zuerst einen gespeicherten GitHub Event mit Titelbild öffnen.');return;}
- eventKey=item.sourceSlug;state=defaults();sync();status.textContent='Foto wird geladen ...';
+ const selected=target==='cover'?item?.cover:item?.images?.[target];
+ if(!item?.sourceSlug||!selected){alert('Bitte zuerst ein gespeichertes Eventfoto öffnen.');return;}
+ photoTarget=target;eventKey=item.sourceSlug;state=defaults();sync();status.textContent='Foto wird geladen ...';
  dlg.hidden=false;dlg.style.display='flex';
  try{
-  const response=await fetch(item.cover,{credentials:'same-origin',cache:'no-store'});
+  const response=await fetch(selected,{credentials:'same-origin',cache:'no-store'});
   if(!response.ok)throw Error('Foto konnte nicht geladen werden.');
   const blob=await response.blob();
   source=await createImageBitmap(blob);
   draw();status.textContent='Vorschau bereit. Noch nichts gespeichert.';
  }catch(e){status.textContent=e.message||'Foto konnte nicht geöffnet werden.';source=null;}
 }
-function close(){if(busy)return;dlg.hidden=true;dlg.style.display='none';source?.close?.();source=null;eventKey=null;drag=null;}
+function close(){if(busy)return;dlg.hidden=true;dlg.style.display='none';source?.close?.();source=null;eventKey=null;photoTarget=null;drag=null;}
 for(const input of dlg.querySelectorAll('input,select'))input.addEventListener('input',()=>{read();draw();});
 $('bk-photo-reset').onclick=()=>{state=defaults();sync();draw();};
 $('bk-photo-cancel').onclick=close;
@@ -129,7 +130,7 @@ $('bk-photo-save').onclick=async()=>{
   const response=await fetch('/admin-api/event-photo',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'X-BK-CSRF':sess.csrf},body:form});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.saved||!result.url)throw Error(result.error||'Foto konnte nicht gespeichert werden.');
-  if(!host()?.apply(result.url,eventKey))throw Error('Foto hochgeladen, aber Editor wurde gewechselt. Bitte Entwurf erneut öffnen.');
+  if(!host()?.apply(result.url,eventKey,photoTarget))throw Error('Foto hochgeladen, aber Editor wurde gewechselt. Bitte Entwurf erneut öffnen.');
   status.textContent='Foto gespeichert. Privater Entwurf wird aktualisiert ...';
   const ok=await host().save();
   if(!ok)throw Error('Foto im GitHub Test gespeichert, aber Entwurf noch nicht bestätigt. Bitte «Entwurf speichern» klicken.');
