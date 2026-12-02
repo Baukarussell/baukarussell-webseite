@@ -759,7 +759,7 @@ function openEditor(key){
  $('editor-heading').textContent=source?'GitHub Event bearbeiten':key==='new'?'Neues Event':'Event bearbeiten';
  $('demo-save').textContent=source||key==='new'?'Entwurf speichern':'Lokal merken';
  $('demo-publish').textContent=source||key==='new'?'Veröffentlichen (Test)':'Veröffentlichen';
- $('demo-save').classList.toggle('hidden',!source);
+ $('demo-save').classList.toggle('hidden',!source&&key!=='new');
  $('source-draft-banner').classList.toggle('hidden',!source);
  $('github-gallery-import').classList.toggle('hidden',!source);
  $('editor-notice').textContent=source
