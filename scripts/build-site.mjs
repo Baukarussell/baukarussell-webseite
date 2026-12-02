@@ -19,7 +19,7 @@ for (const name of names) {
       if(field[1]==='cover_position'){
         try{
           const p=JSON.parse(decodeURIComponent(value));
-          if(p&&['x','y','zoom'].every(k=>Number.isFinite(p[k]))&&p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100&&p.zoom>=100&&p.zoom<=200)event.coverPosition=p;
+          if(p&&['x','y','zoom'].every(k=>Number.isFinite(p[k]))&&p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100&&p.zoom>=100&&p.zoom<=300&&(p.fit===undefined||p.fit==='cover'||p.fit==='contain'))event.coverPosition=p;
         }catch(_){/* Ignore invalid photo position. */}
       }else if(field[1]==='partners_data'){
         try{
