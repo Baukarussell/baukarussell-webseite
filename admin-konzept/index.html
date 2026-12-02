@@ -150,12 +150,12 @@ h1{font:500 clamp(30px,3.4vw,45px)/1.12 'Cormorant Garamond',Georgia,serif;margi
 .cover-position-dialog{position:fixed;inset:0;z-index:10050;background:#14130fda;display:flex;align-items:center;justify-content:center;padding:18px}
 .cover-position-panel{background:#faf9f5;width:min(94vw,660px);max-height:94vh;overflow:auto;border-radius:12px;padding:24px}
 .cover-position-panel h2{font:500 30px 'Cormorant Garamond',Georgia,serif;margin:0 0 9px}
-.cover-position-stage{height:clamp(170px,35vw,300px);margin:18px 0;overflow:hidden;background:#e9e5dd;touch-action:none;cursor:grab}
+.cover-position-stage{position:relative;height:clamp(170px,35vw,300px);margin:18px 0;overflow:hidden;background:#e9e5dd;touch-action:none;cursor:grab}
 .cover-position-stage:active{cursor:grabbing}
-.cover-position-stage img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.cover-position-stage img{display:block;position:absolute;max-width:none;max-height:none;pointer-events:none;user-select:none}
 .cover-position-controls{display:grid;gap:12px}
 .cover-position-controls label{font-size:12px;display:grid;grid-template-columns:95px 1fr;align-items:center;gap:10px}
-.cover-position-controls input{width:100%;accent-color:#a98d64}
+.cover-position-controls input,.cover-position-controls select{width:100%;accent-color:#a98d64}
 .cover-position-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:20px}
 .preview-image{overflow:hidden}
 .preview-image img{display:block}
@@ -617,7 +617,7 @@ body.gallery-zoom-active{overflow:hidden}
 </div>
 <div class="panel-body hidden" id="tab-gallery">
 <div class="field"><label>Titelbild</label><div class="cover-control"><img id="cover-small" src="/logos/baukarussellxmontblanc-00148.jpg" alt="Aktuelles Titelbild"><div><strong>Aktuelles Titelbild</strong><p class="help">Du kannst ein anderes Bild auswählen oder eines aus deiner Galerie als Titelbild festlegen.</p><button type="button" class="btn small" id="change-cover">Bild ändern</button> <button type="button" class="btn small" id="edit-cover-position">Bild bearbeiten</button><input id="cover-upload" type="file" accept="image/*" class="hidden"></div></div></div>
-<div id="cover-position-dialog" class="cover-position-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="cover-position-title"><div class="cover-position-panel"><h2 id="cover-position-title">Titelbild ausrichten</h2><p class="help">Verschiebe das Foto mit der Maus oder dem Finger. Mit den Reglern kannst du den Ausschnitt fein einstellen. Die Originaldatei bleibt unverändert.</p><div id="cover-position-stage" class="cover-position-stage"><img id="cover-position-image" alt="Titelbild bearbeiten" draggable="false"></div><div class="cover-position-controls"><label>Horizontal <input id="cover-position-x" type="range" min="0" max="100" value="50"></label><label>Vertikal <input id="cover-position-y" type="range" min="0" max="100" value="50"></label><label>Zoom <input id="cover-position-zoom" type="range" min="100" max="200" step="5" value="100"></label></div><div class="cover-position-actions"><button type="button" class="btn" id="cover-position-reset">Zurücksetzen</button><button type="button" class="btn" id="cover-position-cancel">Abbrechen</button><button type="button" class="btn dark" id="cover-position-apply">Übernehmen</button></div></div></div>
+<div id="cover-position-dialog" class="cover-position-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="cover-position-title"><div class="cover-position-panel"><h2 id="cover-position-title">Titelbild ausrichten</h2><p class="help">Verschiebe das Foto mit der Maus oder dem Finger. Mit den Reglern kannst du den Ausschnitt fein einstellen. Die Originaldatei bleibt unverändert.</p><div id="cover-position-stage" class="cover-position-stage"><img id="cover-position-image" alt="Titelbild bearbeiten" draggable="false"></div><div class="cover-position-controls"><label>Anzeige <select id="cover-position-fit"><option value="cover">Rahmen ausfüllen</option><option value="contain">Ganzes Foto zeigen</option></select></label><label>Horizontal <input id="cover-position-x" type="range" min="0" max="100" value="50"></label><label>Vertikal <input id="cover-position-y" type="range" min="0" max="100" value="50"></label><label>Zoom <input id="cover-position-zoom" type="range" min="100" max="300" step="5" value="100"></label></div><div class="cover-position-actions"><button type="button" class="btn" id="cover-position-reset">Zurücksetzen</button><button type="button" class="btn" id="cover-position-cancel">Abbrechen</button><button type="button" class="btn dark" id="cover-position-apply">Übernehmen</button></div></div></div>
 <div class="tile-head"><strong>Fotogalerie <span class="gallery-photo-count" id="gallery-photo-count" aria-live="polite">0 Fotos</span></strong><small>Ziehen oder mit den Pfeilen sortieren</small></div>
 <p class="help">Foto anklicken, um es gross anzusehen. Mit den Pfeilen durch die Fotos blättern.</p>
 <div id="github-gallery-import" class="github-gallery-import hidden"><button type="button" class="btn small" id="github-gallery-sync">Fotos aus GitHub übernehmen</button><p class="help">Aktuelle Fotos aus GitHub laden. Texte bleiben unverändert. Danach «Entwurf speichern» klicken.</p><p id="github-gallery-status" class="github-gallery-status hidden" role="status" aria-live="polite"></p></div>
@@ -662,23 +662,46 @@ montblanc:{title:'Baukarussell x Montblanc',slogan:'Eleganz trifft auf besondere
 test:{title:'Baukarussell Test Event',slogan:'Ein besonderer Abend voller Begegnungen',date:'2026-11-20',time:'18:00',location:'Zürich',text:'Dies ist ein Testevent zur Überprüfung der neuen Baukarussell Webseite und des Redaktionssystems.',cover:photo,images:[photo],partners:[]}
 };
 let current=null,currentKey=null,align='left',dragIndex=null;
-const coverDefaults=()=>({x:50,y:50,zoom:100});
+const coverDefaults=()=>({x:50,y:50,zoom:100,fit:'cover'});
 function cleanCoverPosition(value){
  const d=coverDefaults();if(!value||typeof value!=='object')return d;
- for(const name of Object.keys(d)){const n=Number(value[name]);if(Number.isFinite(n))d[name]=Math.max(name==='zoom'?100:0,Math.min(name==='zoom'?200:100,Math.round(n)));}
+ for(const name of ['x','y','zoom']){const n=Number(value[name]);if(Number.isFinite(n))d[name]=Math.max(name==='zoom'?100:0,Math.min(name==='zoom'?300:100,Math.round(n)));}
+ d.fit=value.fit==='contain'?'contain':'cover';
  return d;
 }
 function setCoverAppearance(image,position){
  const p=cleanCoverPosition(position);
+ image.style.objectFit=p.fit;
  image.style.objectPosition=p.x+'% '+p.y+'%';
  image.style.transform='scale('+(p.zoom/100)+')';
- image.style.transformOrigin='center';
+ image.style.transformOrigin=p.x+'% '+p.y+'%';
 }
 let coverWorking=null,coverPointer=null;
+function coverStageMetrics(){
+ const stage=$('cover-position-stage'),img=$('cover-position-image');
+ if(!stage||!img.naturalWidth||!img.naturalHeight)return null;
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(!w||!h)return null;
+ const ratio=coverWorking.fit==='contain'
+  ?Math.min(w/img.naturalWidth,h/img.naturalHeight)
+  :Math.max(w/img.naturalWidth,h/img.naturalHeight);
+ const scale=ratio*coverWorking.zoom/100;
+ return {w,h,iw:img.naturalWidth*scale,ih:img.naturalHeight*scale};
+}
 function drawCoverEditor(){
  if(!coverWorking)return;
- for(const key of ['x','y','zoom'])$('cover-position-'+key).value=coverWorking[key];
- setCoverAppearance($('cover-position-image'),coverWorking);
+ const p=coverWorking;
+ for(const key of ['x','y','zoom'])$('cover-position-'+key).value=p[key];
+ $('cover-position-fit').value=p.fit;
+ const m=coverStageMetrics(),img=$('cover-position-image');
+ if(!m)return;
+ // Show the actual rendered crop, with exact edge-to-edge pan limits.
+ // In "Ganzes Foto zeigen" mode allow blank margins rather than cropping.
+ const left=(m.w-m.iw)*p.x/100,top=(m.h-m.ih)*p.y/100;
+ Object.assign(img.style,{
+  width:m.iw+'px',height:m.ih+'px',left:left+'px',top:top+'px',
+  transform:'none',objectFit:'fill',objectPosition:'center'
+ });
 }
 function closeCoverEditor(){
  $('cover-position-dialog').classList.add('hidden');coverWorking=null;coverPointer=null;
@@ -686,33 +709,11 @@ function closeCoverEditor(){
 function openCoverEditor(){
  if(!current?.cover){toast('Bitte zuerst ein Titelbild auswählen.');return;}
  coverWorking=cleanCoverPosition(current.coverPosition);
- $('cover-position-image').src=current.cover;drawCoverEditor();
+ $('cover-position-image').onload=drawCoverEditor;
+ $('cover-position-image').src=current.cover;
  $('cover-position-dialog').classList.remove('hidden');
+ drawCoverEditor();
  $('cover-position-x').focus();
-}
-
-let galleryZoomIndex=0,galleryZoomFocus=null;
-function showGalleryZoom(){
- if(!current||!Array.isArray(current.images)||!current.images.length){closeGalleryZoom();return;}
- galleryZoomIndex=(galleryZoomIndex+current.images.length)%current.images.length;
- $('gallery-lightbox-image').src=current.images[galleryZoomIndex];
- $('gallery-lightbox-counter').textContent='Foto '+(galleryZoomIndex+1)+' von '+current.images.length;
-}
-function openGalleryZoom(index){
- if(!current||!Array.isArray(current.images)||!current.images.length)return;
- galleryZoomFocus=document.activeElement;
- galleryZoomIndex=index;
- $('gallery-lightbox').classList.remove('hidden');
- document.body.classList.add('gallery-zoom-active');
- showGalleryZoom();
- $('gallery-lightbox-close').focus();
-}
-function closeGalleryZoom(){
- const box=$('gallery-lightbox');if(box.classList.contains('hidden'))return;
- box.classList.add('hidden');document.body.classList.remove('gallery-zoom-active');
- $('gallery-lightbox-image').removeAttribute('src');
- if(galleryZoomFocus&&galleryZoomFocus.isConnected)galleryZoomFocus.focus();
- galleryZoomFocus=null;
 }
 let editorScrollY=0;
 const editorStatuses=Object.create(null);
@@ -1167,6 +1168,7 @@ $('cover-position-apply').onclick=()=>{
  toast('Bildausrichtung übernommen. Bitte Entwurf speichern.');
 };
 $('cover-position-reset').onclick=()=>{coverWorking=coverDefaults();drawCoverEditor();};
+$('cover-position-fit').addEventListener('change',event=>{if(!coverWorking)return;coverWorking.fit=event.target.value==='contain'?'contain':'cover';drawCoverEditor();});
 for(const key of ['x','y','zoom'])$('cover-position-'+key).addEventListener('input',event=>{
  if(!coverWorking)return;coverWorking[key]=Number(event.target.value);drawCoverEditor();
 });
@@ -1178,12 +1180,17 @@ $('cover-position-stage').addEventListener('pointerdown',event=>{
 });
 $('cover-position-stage').addEventListener('pointermove',event=>{
  const p=coverPointer;if(!p||p.id!==event.pointerId||!coverWorking)return;
- const rect=event.currentTarget.getBoundingClientRect();
- coverWorking.x=Math.max(0,Math.min(100,Math.round(p.px-(event.clientX-p.x)*100/Math.max(1,rect.width))));
- coverWorking.y=Math.max(0,Math.min(100,Math.round(p.py-(event.clientY-p.y)*100/Math.max(1,rect.height))));
+ const m=coverStageMetrics();if(!m)return;
+ // Map pointer motion to the available crop overflow, not the full stage size.
+ // Reverse movement only on an overflowing axis. For a fully visible photo,
+ // margins can still be positioned without cutting the image.
+ const rangeX=m.iw-m.w,rangeY=m.ih-m.h;
+ if(Math.abs(rangeX)>1)coverWorking.x=Math.max(0,Math.min(100,Math.round(p.px+(event.clientX-p.x)*100/(-rangeX))));
+ if(Math.abs(rangeY)>1)coverWorking.y=Math.max(0,Math.min(100,Math.round(p.py+(event.clientY-p.y)*100/(-rangeY))));
  drawCoverEditor();
 });
 for(const name of ['pointerup','pointercancel'])$('cover-position-stage').addEventListener(name,()=>{coverPointer=null;});
+window.addEventListener('resize',()=>{if(coverWorking)drawCoverEditor();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('cover-position-dialog').classList.contains('hidden'))closeCoverEditor();});
 $('partner-add').onclick=()=>{current.partners.push({role:'partner',name:'',url:''});rememberChange();render();$('partner-list').lastElementChild.querySelector('input').focus();};
 $('gallery-lightbox-close').onclick=closeGalleryZoom;
