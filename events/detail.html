@@ -12,7 +12,8 @@
 .event-heading #subtitle{font-size:13px;color:#b8945f;letter-spacing:.08em;margin:18px auto 0}
 .event-heading #subtitle{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(23px,2.5vw,31px);letter-spacing:.03em;color:#333;margin:13px auto 0}.body{margin:35px auto 70px}
 @media(max-width:650px){.hero{height:270px;min-height:0}.event-heading{padding:30px 18px 8px}.body{margin:35px auto 65px}}
-</style></head><body><nav><a class="brand" href="/index.html">BAUKARUSSELL<small>NETWORKING À LA CARTE</small></a><a href="/events.html">Alle Events</a></nav><header class="hero"><img id="hero" alt=""></header><section class="event-heading"><p id="date"></p><h1 id="title"></h1><p id="subtitle"></p></section><main><article class="body"><h2 id="heading"></h2><div id="description"></div></article><section class="gallery"><h2>Impressionen</h2><div class="photos" id="photos"></div></section></main><div class="lightbox" id="lightbox"><button class="close" aria-label="Schliessen">×</button><button class="prev" aria-label="Vorheriges Foto">‹</button><img id="large" alt="Vergrössertes Eventfoto"><button class="next" aria-label="Nächstes Foto">›</button></div><footer><a href="/events.html">Alle Events</a></footer>
+</style><link rel="stylesheet" href="/css/event-photo-download.css">
+</head><body><nav><a class="brand" href="/index.html">BAUKARUSSELL<small>NETWORKING À LA CARTE</small></a><a href="/events.html">Alle Events</a></nav><header class="hero"><img id="hero" alt=""></header><section class="event-heading"><p id="date"></p><h1 id="title"></h1><p id="subtitle"></p></section><main><article class="body"><h2 id="heading"></h2><div id="description"></div></article><section class="gallery"><h2>Impressionen</h2><div class="photos" id="photos"></div></section></main><div class="lightbox" id="lightbox"><button class="close" aria-label="Schliessen">×</button><button class="prev" aria-label="Vorheriges Foto">‹</button><img id="large" alt="Vergrössertes Eventfoto"><button class="next" aria-label="Nächstes Foto">›</button></div><footer><a href="/events.html">Alle Events</a></footer>
 <script>
 (async()=>{
 const slug=new URLSearchParams(location.search).get('event');
@@ -35,4 +36,5 @@ function close(){box.classList.remove('active');}
 for(let i=0;i<images.length;i++){const button=document.createElement('button');const img=document.createElement('img');img.src=images[i];img.loading='lazy';img.alt=e.title;button.append(img);button.addEventListener('click',()=>show(i));grid.append(button);}
 document.querySelector('.close').onclick=close;document.querySelector('.prev').onclick=()=>show(index-1);document.querySelector('.next').onclick=()=>show(index+1);box.onclick=ev=>{if(ev.target===box)close()};document.addEventListener('keydown',ev=>{if(!box.classList.contains('active'))return;if(ev.key==='Escape')close();if(ev.key==='ArrowRight')show(index+1);if(ev.key==='ArrowLeft')show(index-1);});
 })().catch(()=>{document.querySelector('main').textContent='Eventdaten konnten nicht geladen werden.';});
-</script></body></html>
+</script><script defer src="/js/event-photo-download.js"></script>
+</body></html>
