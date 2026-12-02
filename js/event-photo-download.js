@@ -1,5 +1,6 @@
 /* Allow event visitors to download the currently displayed gallery image.
-   Uses the existing original image URL, never changes or recompresses the file. */
+   Uses the stored image URL without changing or recompressing the file.
+   Resolution is limited to the version actually stored on the server. */
 (()=>{
  'use strict';
  const box=document.getElementById('lightbox');
