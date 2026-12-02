@@ -16,7 +16,12 @@ for (const name of names) {
       if (field[1] === 'galerie' || field[1] === 'gallery') {inGallery=true;continue;}
       inGallery=false;
       const value=field[2].trim();
-      if(field[1]==='partners_data'){
+      if(field[1]==='cover_position'){
+        try{
+          const p=JSON.parse(decodeURIComponent(value));
+          if(p&&['x','y','zoom'].every(k=>Number.isFinite(p[k]))&&p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100&&p.zoom>=100&&p.zoom<=200)event.coverPosition=p;
+        }catch(_){/* Ignore invalid photo position. */}
+      }else if(field[1]==='partners_data'){
         try{
           const entries=JSON.parse(decodeURIComponent(value));
           if(Array.isArray(entries))event.partners=entries.filter(p=>p&&typeof p.name==='string'
