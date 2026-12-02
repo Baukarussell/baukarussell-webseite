@@ -1,0 +1,76 @@
+// Explicit TEST-only release of one fully saved private event draft.
+// Fails closed on GitHub SHA conflicts; does not accept unpublished event data in the request.
+import {openSession,getAuthorizedIdentity,requireCsrf,BK_REPO,BK_BRANCH,json} from '../../src/admin/bk-admin-auth.js';
+
+function encode(value){
+ const bytes=new TextEncoder().encode(value);let out='';
+ for(let i=0;i<bytes.length;i+=8192)out+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ return btoa(out);
+}
+function scalar(value){return JSON.stringify(String(value||'').replace(/[\r\n]/g,' ').trim());}
+function sourceFromDraft(d){
+ const header=[
+  'title: '+scalar(d.title),
+  'subtitle: '+scalar(d.slogan),
+  'location: '+scalar(d.location),
+  'date: '+d.date,
+  'time: '+(d.time||'18:00'),
+  'image: '+scalar(d.cover||''),
+  'galerie:'
+ ];
+ for(const image of d.images)header.push('  - image: '+scalar(image));
+ if(d.partners?.length)header.push('partners_data: '+encodeURIComponent(JSON.stringify(d.partners)));
+ return '---\n'+header.join('\n')+'\n---\n'+(d.text||'').replace(/\r\n?/g,'\n').trim()+'\n';
+}
+export async function onRequestPost({request,env}){
+ try{
+  const session=await openSession(request,env);
+  if(!session)return json({error:'Bitte mit GitHub anmelden.'},401);
+  if(!requireCsrf(request,session))return json({error:'Sicherheitsprüfung fehlgeschlagen.'},403);
+  const identity=await getAuthorizedIdentity(session.token);
+  if(!identity||identity.user!==session.user)return json({error:'Keine GitHub Schreibberechtigung.'},403);
+  if(!(request.headers.get('Content-Type')||'').startsWith('application/json'))return json({error:'JSON erforderlich.'},415);
+  const raw=await request.text();
+  if(raw.length>2000)return json({error:'Ungültiger Publikationsauftrag.'},413);
+  let body;try{body=JSON.parse(raw)}catch(_){return json({error:'Ungültiger Auftrag.'},400)}
+  const slug=body?.slug;
+  if(body?.confirm!=='publish-test-event'||typeof slug!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,119}$/.test(slug)||slug.includes('..'))
+   return json({error:'Testfreigabe muss ausdrücklich bestätigt werden.'},400);
+  const kv=env.BK_ADMIN_DRAFTS;
+  if(!kv||typeof kv.get!=='function'||typeof kv.put!=='function')return json({error:'Privater Entwurfsspeicher fehlt.'},503);
+  const key='bk:test:v1:event:'+identity.user.toLowerCase()+':'+slug;
+  const d=await kv.get(key,'json');
+  if(!d||d.slug!==slug||!d.title?.trim())return json({error:'Bitte zuerst den Evententwurf speichern.'},409);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')||Number.isNaN(Date.parse(d.date+'T12:00:00Z')))
+   return json({error:'Bitte ein gültiges Eventdatum eintragen.'},400);
+  if(!Array.isArray(d.images)||d.images.length>120||!Array.isArray(d.partners)||d.partners.length>50)
+   return json({error:'Ungültige Eventdaten.'},400);
+  const media=src=>typeof src==='string'&&src.length<350&&/^\/(?:logos|events|uploads)\//.test(src)&&!src.includes('..')&&!src.includes('?')&&!src.includes('#');
+  if((d.cover&&!media(d.cover))||d.images.some(x=>!media(x)))return json({error:'Einige Bilder sind nicht dauerhaft gespeichert.'},400);
+  if(d.partners.some(p=>!p||typeof p.name!=='string'||typeof p.role!=='string'))return json({error:'Ungültige Partnerangaben.'},400);
+  const ghUrl='https://api.github.com/repos/'+BK_REPO+'/contents/events/'+encodeURIComponent(slug)+'.md';
+  const headers={Authorization:'Bearer '+session.token,Accept:'application/vnd.github+json',
+   'X-GitHub-Api-Version':'2022-11-28','User-Agent':'Baukarussell-Test-Event-Publisher',
+   'Content-Type':'application/json'};
+  const present=await fetch(ghUrl+'?ref='+encodeURIComponent(BK_BRANCH),{headers,redirect:'manual'});
+  let sha='';
+  if(present.ok){const existing=await present.json();sha=existing.sha;}
+  else if(present.status!==404)return json({error:'GitHub Eventquelle konnte nicht geprüft werden.'},502);
+  // New drafts may only create absent files; existing drafts must match exactly.
+  if(sha!==String(d.sourceSha||''))return json({error:'Der Event wurde seit dem letzten Speichern in GitHub geändert. Bitte Original neu öffnen und Änderungen prüfen.'},409);
+  const markdown=sourceFromDraft(d);
+  const response=await fetch(ghUrl,{method:'PUT',headers,redirect:'manual',body:JSON.stringify({
+   message:'Publish approved event '+slug+' to website TEST branch',
+   branch:BK_BRANCH,content:encode(markdown),...(sha?{sha}:{})
+  })});
+  if(response.status===409||response.status===422)return json({error:'GitHub hat zwischenzeitlich Änderungen festgestellt. Bitte neu laden.'},409);
+  if(!response.ok)return json({error:'GitHub Eventveröffentlichung fehlgeschlagen ('+response.status+').'},502);
+  const saved=await response.json();
+  if(!saved?.commit?.sha||!saved?.content?.sha)return json({error:'GitHub Rückmeldung unvollständig.'},502);
+  let draftSynced=true;
+  try{await kv.put(key,JSON.stringify({...d,sourceSha:saved.content.sha,publishedTestAt:new Date().toISOString()}))}
+  catch(_){draftSynced=false}
+  return json({published:true,testOnly:true,livePublished:false,slug,branch:BK_BRANCH,
+   commit:saved.commit.sha,sourceSha:saved.content.sha,draftSynced});
+ }catch(_){return json({error:'Event konnte nicht im Testbranch veröffentlicht werden.'},503)}
+}
