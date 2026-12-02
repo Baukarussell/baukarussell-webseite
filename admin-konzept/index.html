@@ -758,6 +758,7 @@ function openEditor(key){
  const source=Boolean(current.sourceSlug);
  $('editor-heading').textContent=source?'GitHub Event bearbeiten':key==='new'?'Neues Event':'Event bearbeiten';
  $('demo-save').textContent=source?'Entwurf speichern':'Lokal merken';
+ $('demo-publish').textContent=source?'Veröffentlichen (Test)':'Veröffentlichen';
  $('demo-save').classList.toggle('hidden',!source);
  $('source-draft-banner').classList.toggle('hidden',!source);
  $('github-gallery-import').classList.toggle('hidden',!source);
@@ -849,7 +850,9 @@ async function syncGithubGallery(){
   toast('Galerie konnte nicht geladen werden.');
  }finally{button.disabled=false;button.textContent='Fotos aus GitHub übernehmen';}
 }
+let lastSourceSaved=false;
 async function saveSourceDraft(){
+ lastSourceSaved=false;
  if(!current||!current.sourceSlug)return false;
  const item=current;
  const key=currentKey;
@@ -891,6 +894,7 @@ async function saveSourceDraft(){
      const unchanged=JSON.stringify(models[key])===fingerprint;
      setEditorStatus(key,unchanged?'savedRemote':'local');
      if(unchanged){
+       lastSourceSaved=true;
        notice('Privater Entwurf gespeichert: '+new Date(data.savedAt).toLocaleString('de-CH')+'. Nicht veröffentlicht.');
        toast('Entwurf im privaten Cloudflare Speicher gesichert. Nicht veröffentlicht.');
      }else{
@@ -1086,7 +1090,10 @@ function editPage(key){
 }
 all('[data-page-edit]').forEach(b=>b.onclick=()=>editPage(b.dataset.pageEdit));
 $('page-edit-back').onclick=()=>page(currentPageKey==='about'?'dashboard':'pages');$('page-title-field').addEventListener('input',previewPage);$('page-text-field').addEventListener('input',previewPage);
-$('page-save-demo').onclick=()=>{previewPage();toast('Nur Demo: Text im Browser gemerkt. Noch nicht auf der Webseite gespeichert.');};$('events-add').onclick=()=>openEditor('new');all('[data-open]').forEach(b=>b.onclick=()=>openEditor(b.dataset.open));
+$('page-save-demo').onclick=()=>{previewPage();toast('Nur Demo: Text im Browser gemerkt. Noch nicht auf der Webseite gespeichert.');};$('events-add').onclick=()=>{
+ if(models.new?.sourceSlug)delete models.new;
+ openEditor('new');
+};all('[data-open]').forEach(b=>b.onclick=()=>openEditor(b.dataset.open));
 $('edit-back').onclick=back;$('placeholder-back').onclick=()=>page('dashboard');
 all('[data-filter]').forEach(b=>b.onclick=()=>{all('[data-filter]').forEach(t=>t.classList.toggle('selected',t===b));all('.event').forEach(card=>card.classList.toggle('hidden',b.dataset.filter!=='all'&&card.dataset.status!==b.dataset.filter));});
 all('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
@@ -1151,8 +1158,50 @@ $('upload-input').onchange=e=>{
  const files=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image/'));e.target.value='';
  if(files.length)uploadEventPhotos(files,false);
 };
-$('demo-save').onclick=async()=>{if(await saveSourceDraft())return;rememberChange();setEditorStatus(currentKey,'savedLocal');toast('Zwischenstand nur in diesem Browserfenster gemerkt. Nicht dauerhaft gespeichert.');};
-$('demo-publish').onclick=()=>toast('Nur Konzept: Kein Inhalt wird veröffentlicht.');
+function prepareNewEventDraft(){
+ if(current?.sourceSlug)return true;
+ if(currentKey!=='new')return false;
+ if(!String(current.title||'').trim()||current.title.trim()==='Neues Event'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(current.date||'')){
+  toast('Für einen neuen Event bitte zuerst Name und Datum eingeben.');return false;
+ }
+ const slug=(current.title||'event').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'')
+  .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'event';
+ current.sourceSlug=slug+'-'+current.date;
+ current.sourceSha='';
+ current.sourceType='new';
+ rememberChange();
+ openEditor(currentKey);
+ $('source-draft-status').textContent='Neuer Event: erst als privaten Entwurf speichern, danach Fotos hinzufügen oder für die Testwebsite freigeben.';
+ return true;
+}
+$('demo-save').onclick=async()=>{
+ if(!current?.sourceSlug&&!prepareNewEventDraft())return;
+ if(await saveSourceDraft())return;
+ rememberChange();setEditorStatus(currentKey,'savedLocal');
+ toast('Zwischenstand nur in diesem Browserfenster gemerkt.');
+};
+$('demo-publish').onclick=async()=>{
+ if(!current?.sourceSlug){toast('Bitte zuerst einen echten oder neuen Event als Entwurf speichern.');return;}
+ if(!window.confirm('Diesen Event mit allen Angaben und Fotos ausschliesslich auf der öffentlichen TESTWEBSITE veröffentlichen? Die LIVE Website bleibt unverändert.'))return;
+ const button=$('demo-publish');button.disabled=true;button.textContent='Wird vorbereitet ...';
+ try{
+  await saveSourceDraft();
+  if(!lastSourceSaved)throw Error('Der Entwurf wurde nicht vollständig gespeichert. Keine Veröffentlichung.');
+  const sessionResponse=await fetch('/admin-api/session',{credentials:'same-origin',cache:'no-store'});
+  const session=await sessionResponse.json().catch(()=>({}));
+  if(!sessionResponse.ok||!session.authenticated||!session.csrf)throw Error('GitHub Anmeldung erforderlich.');
+  const slug=current.sourceSlug;
+  const response=await fetch('/admin-api/publish-event',{method:'POST',credentials:'same-origin',cache:'no-store',
+   headers:{'Content-Type':'application/json','X-BK-CSRF':session.csrf},
+   body:JSON.stringify({slug,confirm:'publish-test-event'})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.published)throw Error(result.error||'Testveröffentlichung nicht möglich.');
+  current.sourceSha=result.sourceSha;rememberChange();setEditorStatus(currentKey,'savedRemote');
+  $('source-draft-status').textContent='Auf TESTWEBSITE veröffentlicht. Nicht live. GitHub Revision '+result.commit.slice(0,8)+'.';
+  toast('Event auf Testwebsite veröffentlicht. Live bleibt unverändert.');
+ }catch(error){$('source-draft-status').textContent=error.message||'Testveröffentlichung fehlgeschlagen.';toast('Keine Veröffentlichung bestätigt.');}
+ finally{button.disabled=false;button.textContent='Veröffentlichen (Test)';}
+};
 window.BKAdmin={page,toast,rememberChange,openSourceEvent};
 })();
 </script>
