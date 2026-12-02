@@ -11,7 +11,7 @@
  link.setAttribute('aria-label','Aktuelles Eventfoto herunterladen');
  link.setAttribute('rel','noopener');
  const update=()=>{
-  const src=image.currentSrc||image.getAttribute('src')||'';
+  const src=image.getAttribute('src')||image.currentSrc||'';
   if(!src){link.hidden=true;link.removeAttribute('href');return;}
   let url;
   try{url=new URL(src,document.baseURI)}catch(_){link.hidden=true;return;}
