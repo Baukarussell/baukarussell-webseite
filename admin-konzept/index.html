@@ -863,8 +863,10 @@ async function syncGithubGallery(){
  }finally{button.disabled=false;button.textContent='Fotos aus GitHub übernehmen';}
 }
 let lastSourceSaved=false;
+let lastSourceSavedAt='';
 async function saveSourceDraft(){
  lastSourceSaved=false;
+ lastSourceSavedAt='';
  if(!current||!current.sourceSlug)return false;
  const item=current;
  const key=currentKey;
@@ -907,6 +909,7 @@ async function saveSourceDraft(){
      setEditorStatus(key,unchanged?'savedRemote':'local');
      if(unchanged){
        lastSourceSaved=true;
+       lastSourceSavedAt=data.savedAt||'';
        notice('Privater Entwurf gespeichert: '+new Date(data.savedAt).toLocaleString('de-CH')+'. Nicht veröffentlicht.');
        toast('Entwurf im privaten Cloudflare Speicher gesichert. Nicht veröffentlicht.');
      }else{
@@ -1207,7 +1210,7 @@ $('demo-publish').onclick=async()=>{
   const slug=sourceSlug;
   const response=await fetch('/admin-api/publish-event',{method:'POST',credentials:'same-origin',cache:'no-store',
    headers:{'Content-Type':'application/json','X-BK-CSRF':session.csrf},
-   body:JSON.stringify({slug,confirm:'publish-test-event'})});
+   body:JSON.stringify({slug,confirm:'publish-test-event',expectedSavedAt:lastSourceSavedAt})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.published){
    if(result.partial&&/^[a-f0-9]{40}$/.test(result.sourceSha||'')){
