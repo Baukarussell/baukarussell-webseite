@@ -135,7 +135,7 @@
          const headline=document.createElement('h3');
          headline.textContent='Meine gespeicherten Evententwürfe ('+drafts.length+')';
          headline.style.cssText='font:500 22px Cormorant Garamond,Georgia,serif;margin:22px 0 10px;';
-         list.prepend(headline);
+         list.append(headline);
          for(const draft of drafts)list.append(createCard(draft));
        }
      }
