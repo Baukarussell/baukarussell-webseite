@@ -41,6 +41,9 @@ export async function onRequestPost({request,env}){
   const key='bk:test:v1:event:'+identity.user.toLowerCase()+':'+slug;
   const d=await kv.get(key,'json');
   if(!d||d.slug!==slug||!d.title?.trim())return json({error:'Bitte zuerst den Evententwurf speichern.'},409);
+  if(typeof body.expectedSavedAt!=='string'||!body.expectedSavedAt||
+     body.expectedSavedAt!==d.savedAt)
+   return json({error:'Der zuletzt gespeicherte Entwurf ist noch nicht synchronisiert. Bitte Entwurf prüfen und erneut veröffentlichen.'},409);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')||Number.isNaN(Date.parse(d.date+'T12:00:00Z')))
    return json({error:'Bitte ein gültiges Eventdatum eintragen.'},400);
   if(!Array.isArray(d.images)||d.images.length>120||!Array.isArray(d.partners)||d.partners.length>50)
