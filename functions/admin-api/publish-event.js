@@ -78,7 +78,7 @@ export async function onRequestPost({request,env}){
   const oldIndex=await previous.json();
   let entries;
   try{
-   const binary=atob(String(oldIndex.content||'').replace(/\\s+/g,''));
+   const binary=atob(String(oldIndex.content||'').replace(/\s+/g,''));
    const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
    entries=JSON.parse(new TextDecoder().decode(bytes));
   }catch(_){return json({error:'Eventdatei gesichert, aber Eventliste ist nicht lesbar. Keine Überschreibung durchgeführt.',sourceSha:saved.content.sha,partial:true},502)}
@@ -90,7 +90,7 @@ export async function onRequestPost({request,env}){
   next.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const publishedIndex=await fetch(listUrl,{method:'PUT',headers,redirect:'manual',body:JSON.stringify({
    message:'Refresh public event list for '+slug+' on TEST',
-   branch:BK_BRANCH,sha:oldIndex.sha,content:encode(JSON.stringify(next,null,2)+'\\n')
+   branch:BK_BRANCH,sha:oldIndex.sha,content:encode(JSON.stringify(next,null,2)+'\n')
   })});
   if(!publishedIndex.ok)return json({error:'Eventdatei wurde gespeichert, aber die Eventliste noch nicht aktualisiert. Bitte erneut veröffentlichen.',sourceSha:saved.content.sha,partial:true},502);
   const indexResult=await publishedIndex.json();
