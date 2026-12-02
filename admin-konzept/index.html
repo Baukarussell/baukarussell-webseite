@@ -35,7 +35,7 @@ h1{font:500 clamp(30px,3.4vw,45px)/1.12 'Cormorant Garamond',Georgia,serif;margi
 .toolbar{display:flex;gap:5px;border:1px solid #e4e5df;border-radius:7px 7px 0 0;padding:9px;background:#fafaf8}.toolbar button{background:none;border:none;border-radius:5px;color:#70746d;padding:7px 10px;min-width:35px}.toolbar button.active{background:#ebe7df;color:#222}.field .toolbar+textarea{border-top:0;border-radius:0 0 7px 7px}
 .tile-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.tile-head strong{font-size:12px}.tile-head small{color:#999}
 .media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.media-tile{position:relative;aspect-ratio:1;background:#f4f0e9;border-radius:7px;overflow:hidden;cursor:grab;touch-action:auto}.media-tile img{width:100%;height:100%;object-fit:cover}.media-tile.dragging{opacity:.38}.media-tile .corner{position:absolute;top:7px;right:7px;background:#fff;border:0;border-radius:5px;width:23px;height:23px}.upload-box{width:100%;min-height:106px;border:1px dashed #d7c7af;border-radius:8px;background:#fcfaf6;display:grid;place-items:center;padding:17px;text-align:center;cursor:pointer;color:#a0875f}.upload-box strong{display:block;color:#5b5d56;margin-top:6px;font-size:11px}.upload-box small{font-size:10px}.partner{display:flex;gap:9px;align-items:center;margin-bottom:11px}.partner input{flex:1;border:1px solid #e4e5df;border-radius:7px;padding:11px;min-width:0}.partner button{border:0;background:#f8f2eb;border-radius:6px;padding:10px;color:#9a7650}.help{color:#979b92;font-size:10px;line-height:1.65;margin:10px 0 0}
-.preview{position:sticky;top:22px;background:white;border:1px solid var(--edge);border-radius:12px;overflow:hidden}.preview-top{display:flex;justify-content:space-between;align-items:center;padding:16px 21px;border-bottom:1px solid var(--edge)}.preview-top span{font-size:12px;font-weight:600}.preview-top small{color:#8c9189;font-size:10px}.preview-image{height:250px;background:#eee9e2}.preview-image img{width:100%;height:100%;object-fit:cover}.preview-copy{text-align:center;padding:30px 27px 22px}.preview-copy small{letter-spacing:.19em;font-size:9px;color:var(--gold)}.preview-copy h2{font:500 clamp(29px,3vw,44px)/1.1 'Cormorant Garamond',Georgia,serif;margin:13px 0 5px}.preview-copy h3{font:400 23px 'Cormorant Garamond',Georgia,serif;margin:0}.preview-copy p{font-size:11px;color:#8e8e88}.preview-text{max-width:430px;margin:0 auto 26px;padding:0 24px;color:#62645d;font-size:11px;line-height:1.9;white-space:pre-line}.preview-gal{padding:0 24px 36px}.preview-gal h3{text-align:center;font:400 28px 'Cormorant Garamond',Georgia,serif}.preview-gal-images{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.preview-gal-images img{width:100%;aspect-ratio:4/3;object-fit:cover}.empty{color:#a1a29d;background:#f9f8f4;border-radius:9px;padding:30px;text-align:center}
+.preview{position:sticky;top:22px;background:white;border:1px solid var(--edge);border-radius:12px;overflow:hidden}.preview-top{display:flex;justify-content:space-between;align-items:center;padding:16px 21px;border-bottom:1px solid var(--edge)}.preview-top span{font-size:12px;font-weight:600}.preview-top small{color:#8c9189;font-size:10px}.preview-image{height:250px;background:#eee9e2;position:relative;overflow:hidden}.preview-image img{width:100%;height:100%;object-fit:cover}.preview-copy{text-align:center;padding:30px 27px 22px}.preview-copy small{letter-spacing:.19em;font-size:9px;color:var(--gold)}.preview-copy h2{font:500 clamp(29px,3vw,44px)/1.1 'Cormorant Garamond',Georgia,serif;margin:13px 0 5px}.preview-copy h3{font:400 23px 'Cormorant Garamond',Georgia,serif;margin:0}.preview-copy p{font-size:11px;color:#8e8e88}.preview-text{max-width:430px;margin:0 auto 26px;padding:0 24px;color:#62645d;font-size:11px;line-height:1.9;white-space:pre-line}.preview-gal{padding:0 24px 36px}.preview-gal h3{text-align:center;font:400 28px 'Cormorant Garamond',Georgia,serif}.preview-gal-images{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.preview-gal-images img{width:100%;aspect-ratio:4/3;object-fit:cover}.empty{color:#a1a29d;background:#f9f8f4;border-radius:9px;padding:30px;text-align:center}
 .toast{position:fixed;right:25px;bottom:24px;background:#30362f;color:white;padding:14px 18px;border-radius:9px;box-shadow:0 12px 30px #0002;max-width:350px;font-size:12px;z-index:30}.hidden{display:none!important}
 .mobile-head{display:none}
 @media(max-width:1200px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.edit-layout{grid-template-columns:minmax(330px,1fr) minmax(310px,1fr)}.main{padding:30px}.sidebar{width:214px}.layout{grid-template-columns:214px minmax(0,1fr)}}
@@ -670,13 +670,23 @@ function cleanCoverPosition(value){
  return d;
 }
 function setCoverAppearance(image,position){
+ // Use identical crop geometry to the public event detail and listing.
  const p=cleanCoverPosition(position);
- image.style.objectFit=p.fit;
- image.style.objectPosition=p.x+'% '+p.y+'%';
- image.style.transform='scale('+(p.zoom/100)+')';
- image.style.transformOrigin=p.x+'% '+p.y+'%';
+ const apply=()=>{
+  const container=image.parentElement;
+  if(!image.naturalWidth||!image.naturalHeight||!container?.clientWidth||!container?.clientHeight)return;
+  const w=container.clientWidth,h=container.clientHeight;
+  const ratio=(p.fit==='contain'?Math.min:Math.max)(w/image.naturalWidth,h/image.naturalHeight)*(p.zoom/100);
+  const iw=image.naturalWidth*ratio,ih=image.naturalHeight*ratio;
+  Object.assign(image.style,{position:'absolute',width:iw+'px',height:ih+'px',maxWidth:'none',
+   left:(w-iw)*p.x/100+'px',top:(h-ih)*p.y/100+'px',objectFit:'fill',
+   objectPosition:'center',transform:'none',transformOrigin:'center'});
+ };
+ image.onload=apply;
+ if(image.complete)requestAnimationFrame(apply);
 }
 let coverWorking=null,coverPointer=null;
+window.addEventListener('resize',()=>{if(current&&$('p-image').complete)setCoverAppearance($('p-image'),current.coverPosition);});
 function coverStageMetrics(){
  const stage=$('cover-position-stage'),img=$('cover-position-image');
  if(!stage||!img.naturalWidth||!img.naturalHeight)return null;
