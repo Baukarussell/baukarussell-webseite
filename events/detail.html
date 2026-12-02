@@ -37,6 +37,12 @@ document.getElementById('date').textContent=isNaN(date)?e.date:new Intl.DateTime
 document.getElementById('subtitle').textContent=e.subtitle?e.title:(e.location||'');
 document.getElementById('heading').remove();
 const hero=document.getElementById('hero');if(e.image)hero.src=e.image;else hero.remove();
+const cp=e.coverPosition;
+if(cp&&['x','y','zoom'].every(k=>typeof cp[k]==='number'&&Number.isFinite(cp[k]))&&cp.x>=0&&cp.x<=100&&cp.y>=0&&cp.y<=100&&cp.zoom>=100&&cp.zoom<=200){
+ hero.style.objectPosition=cp.x+'% '+cp.y+'%';
+ hero.style.transform='scale('+(cp.zoom/100)+')';
+ hero.style.transformOrigin='center';
+}
 const desc=document.getElementById('description');for(const paragraph of (e.body||'').split(/\n\s*\n/)){const p=document.createElement('p');p.textContent=paragraph;desc.append(p);}
 const partnerSection=document.getElementById('event-partners');
 const partnerList=document.getElementById('event-partners-list');
