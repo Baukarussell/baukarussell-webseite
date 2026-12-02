@@ -1022,6 +1022,11 @@ const editor=$('gallery-editor');editor.replaceChildren();
 current.images.forEach((src,i)=>{
 const tile=document.createElement('div');tile.className='media-tile';tile.draggable=true;tile.title='Zum Sortieren ziehen';const img=document.createElement('img');img.src=src;img.alt='Galeriefoto '+(i+1);img.draggable=false;img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Foto '+(i+1)+' vergrössern');img.title='Foto vergrössern';img.onclick=()=>openGalleryZoom(i);img.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openGalleryZoom(i);}};tile.append(img);
 const zoomButton=document.createElement('button');zoomButton.type='button';zoomButton.className='gallery-open';zoomButton.textContent='⤢';zoomButton.title='Foto vergrössern';zoomButton.setAttribute('aria-label','Foto '+(i+1)+' vergrössern');zoomButton.draggable=false;zoomButton.onclick=ev=>{ev.stopPropagation();openGalleryZoom(i);};tile.append(zoomButton);
+const editPhoto=document.createElement('button');
+editPhoto.type='button';editPhoto.className='gallery-open';editPhoto.style.bottom='78px';
+editPhoto.style.fontSize='10px';editPhoto.textContent='Bearbeiten';editPhoto.title='Galeriefoto zuschneiden, drehen und korrigieren';
+editPhoto.onclick=ev=>{ev.stopPropagation();window.BKEventPhotoEditor?.open(i);};
+tile.append(editPhoto);
 const asCover=document.createElement('button');asCover.type='button';asCover.className='as-cover';asCover.textContent=src===current.cover?'✓ Titelbild':'Als Titelbild';asCover.onclick=()=>{current.cover=src;current.coverPosition=coverDefaults();rememberChange();render();toast('Titelbild in der Designvorschau geändert.');};tile.append(asCover);const remove=document.createElement('button');remove.className='corner';remove.textContent='×';remove.title='Foto aus Entwurf entfernen';remove.onclick=()=>{current.images.splice(i,1);rememberChange();render();};tile.append(remove);
 const order=document.createElement('div');order.className='gallery-order-controls';
 for(const [step,symbol,label] of [[-1,'←','Foto nach links verschieben'],[1,'→','Foto nach rechts verschieben']]){
@@ -1338,11 +1343,13 @@ $('demo-publish').onclick=async()=>{
  finally{button.disabled=false;button.textContent='Veröffentlichen (Test)';}
 };
 window.BKEventPhotoHost={
- get:()=>current?{sourceSlug:current.sourceSlug,cover:current.cover}:null,
- apply:(url,slug)=>{
+ get:()=>current?{sourceSlug:current.sourceSlug,cover:current.cover,images:current.images.slice()}:null,
+ apply:(url,slug,target='cover')=>{
   if(!current||current.sourceSlug!==slug)return false;
-  current.cover=url;current.coverPosition=coverDefaults();
-  // Keep the gallery original untouched; this changes only the title image.
+  if(target==='cover'){current.cover=url;current.coverPosition=coverDefaults();}
+  else if(Number.isInteger(target)&&target>=0&&target<current.images.length){current.images[target]=url;}
+  else return false;
+  // Original remains in GitHub; only the newly edited copy is referenced.
   rememberChange();render();return true;
  },
  save:async()=>{await saveSourceDraft();return Boolean(lastSourceSaved);}
