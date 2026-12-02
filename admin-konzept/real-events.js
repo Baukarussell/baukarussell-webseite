@@ -122,7 +122,7 @@
      }
      if(!Array.isArray(result.data.events)){message('Die Datenquelle hat ein unerwartetes Format geliefert.','error');return;}
      loaded=true;
-     message(result.data.events.length+' Eventdatei(en) im Testbranch gefunden. Nur Lesezugriff.','success');
+     message(result.data.events.length+' Eventdatei(en) im Testbranch gefunden. Bearbeiten und Testfreigabe im Editor möglich.','success');
      if(result.data.events.length===0){
        const info=document.createElement('p');info.className='real-events-hint';info.textContent='Noch keine lesbaren Eventdateien im Testbranch.';list.append(info);
      }
