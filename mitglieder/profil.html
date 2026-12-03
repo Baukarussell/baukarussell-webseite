@@ -453,7 +453,8 @@
    if(member.city){const city=make('span','',member.city);styleMemberText(city,member,'city');place.append(city);}
    address.append(place);
   }
-  appendAddress(member.country,'country');
+  // Swiss members use a consistent address format without a redundant country line.
+  if(!/^(schweiz|switzerland|suisse|svizzera)$/i.test(String(member.country||'').trim()))appendAddress(member.country,'country');
   if(address.childNodes.length)$('profile-contact-lines').append(address);
   if(member.phone){
    const line=make('div','contact-line');
