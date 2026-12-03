@@ -23,8 +23,17 @@
     }
    }
   }catch(_){/* Legacy event navigation must remain usable even if the index fails. */}
-  const review=new URLSearchParams(location.search).has('review')||sessionStorage.getItem('bk_members_review')==='1';
-  if(review)entries=entries.filter(e=>!/test.event|testevent/i.test(e.id)&&!/\btest\b/i.test(e.title));
+  // Demo events must never appear as a previous/next destination on public pages,
+  // including when a visitor opens the event page outside the review entry point.
+  entries=entries.filter(e=>!/test.event|testevent/i.test(e.id)&&!/\btest\b/i.test(e.title));
+  let review=new URLSearchParams(location.search).has('review');
+  try{review=review||sessionStorage.getItem('bk_members_review')==='1';}catch(_){}
+  const link=(item)=>{
+   if(!review)return item.url;
+   const url=new URL(item.url,location.origin);
+   url.searchParams.set('review','1');
+   return url.pathname+url.search;
+  };
   entries.sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
   let currentId='';
   if(path.endsWith('/events/sablier.html'))currentId='sablier';
@@ -61,12 +70,12 @@
   const make=(item,kind,text)=>{
    const el=item?document.createElement('a'):document.createElement('span');
    el.className='bk-event-'+kind+(item?'':' bk-event-unavailable');
-   if(item){el.href=item.url;el.title=item.title;}else el.setAttribute('aria-disabled','true');
+   if(item){el.href=link(item);el.title=item.title;}else el.setAttribute('aria-disabled','true');
    el.textContent=text;
    return el;
   };
   const prev=make(entries[(idx-1+entries.length)%entries.length],'previous','← Vorheriges Event');
-  const all=document.createElement('a');all.className='bk-event-all';all.href='/events.html';all.textContent='Alle Events';
+  const all=document.createElement('a');all.className='bk-event-all';all.href=review?'/events.html?review=1':'/events.html';all.textContent='Alle Events';
   const next=make(entries[(idx+1)%entries.length],'next','Nächstes Event →');
   nav.replaceChildren(prev,all,next);
  }
