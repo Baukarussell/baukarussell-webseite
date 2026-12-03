@@ -66,7 +66,7 @@ document.body.append(dlg);
 const $=id=>dlg.querySelector('#'+id),canvas=$('bk-photo-canvas'),status=$('bk-photo-status');
 let source=null,eventKey=null,photoTarget=null,drag=null,busy=false;
 const defaults=()=>({ratio:'free',zoom:100,rotate:0,horizontal:0,vertical:0,flipx:false,flipy:false,filter:'none',brightness:100,contrast:100,x:50,y:50,crop:{x:0,y:0,w:1,h:1}});
-let editMode='crop';
+let editMode='crop',cropEdited=false;
 let state=defaults();
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 function read(){
@@ -140,6 +140,37 @@ function geometry(w,h){
   x:ox+((state.flipx?-x:x)*co-(state.flipy?-y:y)*si),
   y:oy+((state.flipx?-x:x)*si+(state.flipy?-y:y)*co)
  }));
+}
+function pointInQuad(p,poly){
+ let sign=0;
+ for(let i=0;i<4;i++){
+  const a=poly[i],b=poly[(i+1)%4];
+  const cross=(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
+  if(Math.abs(cross)<.001)continue;
+  if(!sign)sign=Math.sign(cross);
+  else if(sign*Math.sign(cross)<0)return false;
+ }
+ return true;
+}
+function autoFitCropToPhoto(){
+ if(!source||cropEdited)return;
+ const {w,h}=dimensions(true),quad=geometry(w,h);
+ const ratio=state.ratio==='free'||state.ratio==='original'?w/h:Number(state.ratio);
+ // Fit a rectangular crop inside the visible transformed image.
+ // Only automatic while the user has not manually moved a crop handle.
+ let maxWidth=Math.min(w,h*ratio),maxHeight=maxWidth/ratio;
+ if(maxHeight>h){maxHeight=h;maxWidth=h*ratio;}
+ const cx=w/2,cy=h/2;
+ const fits=t=>{
+  const dx=maxWidth*t/2,dy=maxHeight*t/2;
+  return [[cx-dx,cy-dy],[cx+dx,cy-dy],[cx+dx,cy+dy],[cx-dx,cy+dy]]
+   .every(([x,y])=>x>=0&&x<=w&&y>=0&&y<=h&&pointInQuad({x,y},quad));
+ };
+ let low=0,high=1;
+ for(let i=0;i<18;i++){const mid=(low+high)/2;if(fits(mid))low=mid;else high=mid;}
+ const fw=Math.max(w*.1,maxWidth*low*.992),fh=Math.max(h*.1,maxHeight*low*.992);
+ if(!fits(Math.min(1,low*.992))&&low<.12)return;
+ state.crop=constrainCrop({x:(cx-fw/2)/w,y:(cy-fh/2)/h,w:fw/w,h:fh/h});
 }
 function interpolated(corners,u,v){
  const a=corners[0],b=corners[1],c=corners[2],d=corners[3];
@@ -241,20 +272,21 @@ async function open(target='cover'){
  const item=host()?.get();
  const selected=target==='cover'?item?.cover:item?.images?.[target];
  if(!item?.sourceSlug||!selected){alert('Bitte zuerst ein gespeichertes Eventfoto öffnen.');return;}
- photoTarget=target;eventKey=item.sourceSlug;state=defaults();editMode='crop';setMode('crop');sync();$('bk-photo-save').textContent='Bearbeitete Kopie speichern (Test)';status.textContent='Foto wird geladen ...';
+ photoTarget=target;eventKey=item.sourceSlug;state=defaults();cropEdited=false;editMode='crop';setMode('crop');sync();$('bk-photo-save').textContent='Bearbeitete Kopie speichern (Test)';status.textContent='Foto wird geladen ...';
  dlg.hidden=false;dlg.style.display='flex';
  try{
   const response=await fetch(selected,{credentials:'same-origin',cache:'no-store'});
   if(!response.ok)throw Error('Foto konnte nicht geladen werden.');
   const blob=await response.blob();
   source=await createImageBitmap(blob);
-  draw();status.textContent='Vorschau bereit. Noch nichts gespeichert.';
+  autoFitCropToPhoto();draw();status.textContent='Vorschau bereit. Noch nichts gespeichert.';
  }catch(e){status.textContent=e.message||'Foto konnte nicht geöffnet werden.';source=null;}
 }
 function close(){if(busy)return;dlg.hidden=true;dlg.style.display='none';source?.close?.();source=null;eventKey=null;photoTarget=null;drag=null;}
 for(const input of dlg.querySelectorAll('input,select'))input.addEventListener('input',()=>{
  const oldRatio=state.ratio;read();
- if(state.ratio!==oldRatio&&source)setRatio(state.ratio);
+ if(state.ratio!==oldRatio&&source){setRatio(state.ratio);cropEdited=false;}
+ if(source&&!cropEdited&&['bk-photo-horizontal','bk-photo-vertical','bk-photo-rotate','bk-photo-zoom'].includes(document.activeElement?.id))autoFitCropToPhoto();
  syncNumbers();draw();
 });
 function setMode(mode){
@@ -269,7 +301,7 @@ function setMode(mode){
 }
 $('bk-photo-pan-mode').onclick=()=>setMode('pan');
 $('bk-photo-crop-mode').onclick=()=>setMode('crop');
-$('bk-photo-reset').onclick=()=>{state=defaults();sync();draw();};
+$('bk-photo-reset').onclick=()=>{state=defaults();cropEdited=false;sync();autoFitCropToPhoto();draw();};
 $('bk-photo-cancel').onclick=close;
 dlg.addEventListener('pointerdown',e=>{if(e.target===dlg)close();});
 function pointerLocation(e){
@@ -305,7 +337,7 @@ canvas.addEventListener('pointermove',e=>{
   if(['tr','br','right'].includes(drag.edge))r=clamp(r+dx,l+.02,1);
   if(['tl','tr','top'].includes(drag.edge))t=clamp(t+dy,0,b-.02);
   if(['bl','br','bottom'].includes(drag.edge))b=clamp(b+dy,t+.02,1);
-  state.crop={x:l,y:t,w:r-l,h:b-t};
+  state.crop={x:l,y:t,w:r-l,h:b-t};cropEdited=true;
   if(state.ratio!=='free'){$('bk-photo-ratio').value='free';state.ratio='free';}
  }
  draw();
