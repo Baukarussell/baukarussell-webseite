@@ -45,16 +45,13 @@ css.textContent=`
 document.head.append(css);
 const dlg=document.createElement('div');dlg.className='bk-photo-dialog';dlg.hidden=true;dlg.style.display='none';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-label','Foto korrigieren');
 dlg.innerHTML=`<div class="bk-photo-panel">
-<h2>Foto bearbeiten</h2><p>Foto zuschneiden, ausrichten und verfeinern. Alle Einstellungen in einem Bereich. Das Original bleibt erhalten.</p>
+<h2>Foto bearbeiten</h2><p>Foto zuschneiden, drehen und Farben anpassen. Das Original bleibt erhalten.</p>
 <div class="bk-photo-layout"><div><canvas class="bk-photo-canvas" id="bk-photo-canvas" width="720" height="480"></canvas>
 <p id="bk-photo-instruction">Ziehe die dunklen Eckgriffe zum Zuschneiden. Ziehe direkt im Foto, um den Bildausschnitt zu verschieben.</p><section class="bk-photo-preview-box" aria-label="Gespeicherter Bildausschnitt"><h3>Fertiges Foto</h3><p>Nur der Bildausschnitt, der als neue Datei gespeichert wird. Kein Rahmen der Eventseite.</p><div class="bk-photo-result-frame"><canvas id="bk-photo-result" width="360" height="240" aria-label="Fertiges zugeschnittenes Foto"></canvas></div><p id="bk-photo-result-description" class="bk-photo-result-description"></p></section><div id="bk-photo-status" class="bk-photo-status" role="status" aria-live="polite"></div></div>
 <div class="bk-photo-controls">
 <div class="group-label">Zuschneiden</div><label>Format <select id="bk-photo-ratio"><option value="free">Freiform</option><option value="original">Original</option><option value="1.7777778">16:9</option><option value="1.3333333">4:3</option><option value="1">Quadrat 1:1</option><option value="0.75">Hochformat 3:4</option></select></label>
 <div class="bk-photo-divider"></div><div class="group-label">Ausrichten</div><label><span class="meter">Zoom <output id="bk-photo-zoom-value">0%</output></span><input id="bk-photo-zoom" type="range" min="-100" max="100" step="1" value="0"><span class="zero-scale"><span>−100</span><span>0</span><span>+100</span></span></label>
 <label><span class="meter">Gerade richten <output id="bk-photo-rotate-value">0°</output></span><input id="bk-photo-rotate" type="range" min="-15" max="15" step="0.5" value="0"><span class="zero-scale"><span>−15°</span><span>0</span><span>+15°</span></span></label>
-<label><span class="meter">Perspektive horizontal <output id="bk-photo-horizontal-value">0</output></span><input id="bk-photo-horizontal" type="range" min="-20" max="20" step="1" value="0"><span class="zero-scale"><span>−20</span><span>0</span><span>+20</span></span></label>
-<label><span class="meter">Perspektive vertikal <output id="bk-photo-vertical-value">0</output></span><input id="bk-photo-vertical" type="range" min="-20" max="20" step="1" value="0"><span class="zero-scale"><span>−20</span><span>0</span><span>+20</span></span></label>
-<p class="bk-photo-tip">Alle Regler beginnen in der Mitte bei 0. Horizontal korrigiert die linke oder rechte Seite, vertikal die obere oder untere Seite.</p>
 <div class="two"><label><span><input id="bk-photo-flipx" type="checkbox"> Horizontal spiegeln</span></label><label><span><input id="bk-photo-flipy" type="checkbox"> Vertikal spiegeln</span></label></div>
 <div class="bk-photo-divider"></div><div class="group-label">Farbe und Licht</div><label>Filter <select id="bk-photo-filter"><option value="none">Ohne Filter</option><option value="warm">Warm</option><option value="vivid">Lebendig</option><option value="soft">Sanft</option><option value="mono">Schwarzweiss</option></select></label>
 <div class="two"><label><span class="meter">Helligkeit <output id="bk-photo-brightness-value">0</output></span><input id="bk-photo-brightness" type="range" min="75" max="125" value="100"></label><label><span class="meter">Kontrast <output id="bk-photo-contrast-value">0</output></span><input id="bk-photo-contrast" type="range" min="75" max="125" value="100"></label></div>
@@ -65,13 +62,13 @@ dlg.innerHTML=`<div class="bk-photo-panel">
 document.body.append(dlg);
 const $=id=>dlg.querySelector('#'+id),canvas=$('bk-photo-canvas'),status=$('bk-photo-status');
 let source=null,eventKey=null,photoTarget=null,drag=null,busy=false;
-const defaults=()=>({ratio:'free',zoom:100,rotate:0,horizontal:0,vertical:0,flipx:false,flipy:false,filter:'none',brightness:100,contrast:100,x:50,y:50,crop:{x:0,y:0,w:1,h:1}});
+const defaults=()=>({ratio:'free',zoom:100,rotate:0,flipx:false,flipy:false,filter:'none',brightness:100,contrast:100,x:50,y:50,crop:{x:0,y:0,w:1,h:1}});
 let editMode='crop',cropEdited=false;
 let state=defaults();
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 function read(){
  for(const k of ['ratio','filter'])state[k]=$('bk-photo-'+k).value;
- for(const k of ['rotate','horizontal','vertical','brightness','contrast'])state[k]=Number($('bk-photo-'+k).value);
+ for(const k of ['rotate','brightness','contrast'])state[k]=Number($('bk-photo-'+k).value);
  state.zoom=100+Number($('bk-photo-zoom').value);
  state.flipx=$('bk-photo-flipx').checked;state.flipy=$('bk-photo-flipy').checked;
 }
@@ -80,7 +77,7 @@ function sync(){
  syncNumbers();
 }
 function syncNumbers(){
- for(const k of ['zoom','rotate','horizontal','vertical','brightness','contrast']){
+ for(const k of ['zoom','rotate','brightness','contrast']){
   const out=$('bk-photo-'+k+'-value');if(!out)continue;
   const n=Number(state[k]),v=k==='zoom'||k==='brightness'||k==='contrast'?n-100:n;
   out.textContent=(v>0?'+':'')+v+(k==='zoom'||k==='brightness'||k==='contrast'?'%':k==='rotate'?'°':'');
@@ -119,25 +116,13 @@ function filterCss(){
 function geometry(w,h){
  const scale=Math.max(w/source.width,h/source.height)*Math.max(.01,state.zoom/100);
  const iw=source.width*scale,ih=source.height*scale;
- const ox=w/2+(50-state.x)*Math.max(0,iw-w)/100,oy=h/2+(50-state.y)*Math.max(0,ih-h)/100;
- const halfW=iw/2,halfH=ih/2;
- // Approximate near/far perspective: enlarge the selected near edge, leaving
- // the opposite edge stationary. Does not merely shrink an edge inward.
- const horiz=state.horizontal/100,vert=state.vertical/100;
- const rightFactor=horiz>0?1+horiz*1.7:1;
- const leftFactor=horiz<0?1-horiz*1.7:1;
- const bottomFactor=vert>0?1+vert*1.7:1;
- const topFactor=vert<0?1-vert*1.7:1;
- const coords=[
- [-halfW*topFactor,-halfH*leftFactor],
- [halfW*topFactor,-halfH*rightFactor],
- [halfW*bottomFactor,halfH*rightFactor],
- [-halfW*bottomFactor,halfH*leftFactor]
- ];
- const a=state.rotate*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
+ const ox=w/2+(50-state.x)*Math.max(0,iw-w)/100;
+ const oy=h/2+(50-state.y)*Math.max(0,ih-h)/100;
+ const coords=[[-iw/2,-ih/2],[iw/2,-ih/2],[iw/2,ih/2],[-iw/2,ih/2]];
+ const angle=state.rotate*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
  return coords.map(([x,y])=>({
-  x:ox+((state.flipx?-x:x)*co-(state.flipy?-y:y)*si),
-  y:oy+((state.flipx?-x:x)*si+(state.flipy?-y:y)*co)
+  x:ox+(state.flipx?-x:x)*cos-(state.flipy?-y:y)*sin,
+  y:oy+(state.flipx?-x:x)*sin+(state.flipy?-y:y)*cos
  }));
 }
 function pointInQuad(p,poly){
@@ -285,7 +270,7 @@ function close(){if(busy)return;dlg.hidden=true;dlg.style.display='none';source?
 for(const input of dlg.querySelectorAll('input,select'))input.addEventListener('input',()=>{
  const oldRatio=state.ratio;read();
  if(state.ratio!==oldRatio&&source){setRatio(state.ratio);cropEdited=false;}
- if(source&&!cropEdited&&['bk-photo-horizontal','bk-photo-vertical','bk-photo-rotate','bk-photo-zoom'].includes(document.activeElement?.id))autoFitCropToPhoto();
+ if(source&&!cropEdited&&['bk-photo-rotate','bk-photo-zoom'].includes(document.activeElement?.id))autoFitCropToPhoto();
  syncNumbers();draw();
 });
 function setMode(){
