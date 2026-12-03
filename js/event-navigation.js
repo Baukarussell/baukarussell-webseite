@@ -63,9 +63,9 @@
    el.textContent=text;
    return el;
   };
-  const prev=make(entries[idx-1],'previous','← Vorheriges Event');
+  const prev=make(entries[(idx-1+entries.length)%entries.length],'previous','← Vorheriges Event');
   const all=document.createElement('a');all.className='bk-event-all';all.href='/events.html';all.textContent='Alle Events';
-  const next=make(entries[idx+1],'next','Nächstes Event →');
+  const next=make(entries[(idx+1)%entries.length],'next','Nächstes Event →');
   nav.replaceChildren(prev,all,next);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
