@@ -120,7 +120,12 @@ function paintTriangle(c,src,da,db,dc,sa,sb,sc){
  const m3=((db.y-dc.y)*(ax-cx)-(da.y-dc.y)*(bx-cx))/det;
  const m4=dc.x-m0*cx-m2*cy,m5=dc.y-m1*cx-m3*cy;
  c.save();c.beginPath();c.moveTo(da.x,da.y);c.lineTo(db.x,db.y);c.lineTo(dc.x,dc.y);c.closePath();
- c.clip();c.transform(m0,m1,m2,m3,m4,m5);c.drawImage(src,0,0);c.restore();
+ c.clip();c.transform(m0,m1,m2,m3,m4,m5);
+ // Rasterize only the small source patch used by this mesh triangle.
+ const minx=Math.max(0,Math.floor(Math.min(ax,bx,cx))),miny=Math.max(0,Math.floor(Math.min(ay,by,cy)));
+ const maxx=Math.min(src.width,Math.ceil(Math.max(ax,bx,cx))),maxy=Math.min(src.height,Math.ceil(Math.max(ay,by,cy)));
+ if(maxx>minx&&maxy>miny)c.drawImage(src,minx,miny,maxx-minx,maxy-miny,minx,miny,maxx-minx,maxy-miny);
+ c.restore();
 }
 function render(target,preview){
  if(!source)return;
