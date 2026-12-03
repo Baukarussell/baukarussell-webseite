@@ -344,7 +344,10 @@
 (async()=>{
   const response=await fetch('/events-data.json',{cache:'no-store'});
   if(!response.ok)return;
-  const data=await response.json();
+  const allData=await response.json();
+  const review=new URLSearchParams(location.search).has('review')||sessionStorage.getItem('bk_members_review')==='1';
+  if(review)try{sessionStorage.setItem('bk_members_review','1')}catch(_){}
+  const data=review&&Array.isArray(allData)?allData.filter(e=>!/test.event|testevent/i.test(String(e.slug||''))&&!/\btest\b/i.test(String(e.title||''))):allData;
   if(!Array.isArray(data)||!data.length)return;
   const e=data[0],card=document.querySelector('#events .featured-event');
   if(!card)return;
