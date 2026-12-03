@@ -5,19 +5,19 @@ const host=()=>window.BKEventPhotoHost;
 const css=document.createElement('style');
 css.textContent=`
 .bk-photo-dialog{position:fixed;inset:0;z-index:11000;background:#131411d9;display:flex;align-items:center;justify-content:center;padding:14px}
-.bk-photo-panel{width:min(950px,96vw);max-height:96vh;overflow:auto;background:#faf9f5;color:#31332f;border-radius:12px;padding:22px;box-shadow:0 15px 60px #0006}
-.bk-photo-panel h2{font:500 30px Georgia,serif;margin:0 0 9px}
+.bk-photo-panel{width:min(1020px,96vw);max-height:96vh;overflow:auto;background:#faf9f5;color:#31332f;border:1px solid #dcd1c1;border-radius:14px;padding:26px;box-shadow:0 15px 60px #0006}
+.bk-photo-panel h2{font:500 34px 'Cormorant Garamond',Georgia,serif;margin:0 0 9px;letter-spacing:.01em}
 .bk-photo-panel p{font:12px/1.6 Arial,sans-serif;color:#666;margin:7px 0 15px}
-.bk-photo-layout{display:grid;grid-template-columns:minmax(240px,1.4fr) minmax(210px,1fr);gap:20px}
-.bk-photo-canvas{display:block;width:100%;height:auto;background:#eae8e1;border:1px solid #d3c3a7;cursor:grab;touch-action:none}
+.bk-photo-layout{display:grid;grid-template-columns:minmax(280px,1.4fr) minmax(240px,1fr);gap:25px}
+.bk-photo-canvas{display:block;width:100%;height:auto;background:#eae8e1;border:1px solid #bfae91;border-radius:5px;cursor:grab;touch-action:none}
 .bk-photo-canvas:active{cursor:grabbing}
-.bk-photo-controls{display:grid;gap:12px;align-content:start;font:12px Arial,sans-serif}
+.bk-photo-controls{display:grid;gap:13px;align-content:start;font:12px Inter,Arial,sans-serif}
 .bk-photo-controls label{display:grid;gap:5px}
-.bk-photo-controls input,.bk-photo-controls select{width:100%;accent-color:#a98d64}
+.bk-photo-controls input,.bk-photo-controls select{width:100%;accent-color:#a98d64}.bk-photo-controls select{appearance:none;-webkit-appearance:none;border:1px solid #dbd2c5;border-radius:7px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a7658' stroke-width='1.8'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;padding:12px 34px 12px 12px;color:#33362f;font:12px Inter,Arial,sans-serif;cursor:pointer}
 .bk-photo-controls input[type=checkbox]{width:auto}
 .bk-photo-controls .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bk-photo-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:16px}
-.bk-photo-actions button,.bk-photo-controls button{border:1px solid #cbb99b;border-radius:7px;padding:10px 14px;background:white;color:#30352f;cursor:pointer;font:12px Arial,sans-serif}
+.bk-photo-actions button,.bk-photo-controls button,.bk-photo-mode button{border:1px solid #d6cabc;border-radius:7px;padding:11px 15px;background:#fff;color:#30352f;cursor:pointer;font:12px Inter,Arial,sans-serif;transition:background .15s,border-color .15s}.bk-photo-actions button:hover,.bk-photo-controls button:hover,.bk-photo-mode button:hover{background:#f0eadf;border-color:#b6a081}
 .bk-photo-actions button.primary{background:#282d28;color:white}
 .bk-photo-status{min-height:20px;font:12px Arial,sans-serif;color:#66543a}
 .bk-photo-controls .meter{display:flex;align-items:center;justify-content:space-between;gap:7px}
@@ -26,9 +26,20 @@ css.textContent=`
 .bk-photo-tip{font-size:11px;color:#786950}
 .bk-photo-canvas.crop-mode{cursor:crosshair}
 .bk-photo-mode{display:flex;gap:8px;margin:10px 0}
-.bk-photo-mode button[aria-pressed=true]{background:#eae1d3;border-color:#a98d64}
+.bk-photo-mode button[aria-pressed=true]{background:#ebe5da;border-color:#a98d64;color:#443a2d;font-weight:600}
 .bk-photo-controls .zero-scale{display:flex;justify-content:space-between;font-size:10px;color:#857861}
 .bk-photo-controls .zero-scale span:nth-child(2){font-weight:700;color:#564a38}
+.bk-photo-preview-box{margin-top:18px;padding:15px 18px;border:1px solid #ded4c6;border-radius:9px;background:#fff}
+.bk-photo-preview-box h3{font:500 22px 'Cormorant Garamond',Georgia,serif;margin:0 0 7px}
+.bk-photo-preview-box p{margin:0 0 10px;font-size:11px;color:#79766c}
+.bk-photo-result-frame{display:flex;justify-content:center;align-items:center;min-height:115px;max-height:275px;overflow:auto;background:repeating-conic-gradient(#f1f0ee 0 25%,#fafafa 0 50%) 50%/18px 18px;border:1px solid #e5ded3;border-radius:6px;padding:10px}
+.bk-photo-result-frame canvas{display:block;max-width:100%;max-height:248px;width:auto;height:auto;border:1px solid #bbb4aa}
+.bk-photo-result-description{margin:8px 0 0!important;font-variant-numeric:tabular-nums}
+.bk-photo-divider{border-top:1px solid #e8e1d6;margin:3px 0}
+.bk-photo-controls .group-label{font:600 11px Inter,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#947b55;margin:3px 0 0}
+.bk-photo-controls label{color:#464940}
+.bk-photo-tip{border-left:2px solid #ccb899;padding-left:10px}
+@media(max-width:670px){.bk-photo-result-frame{max-height:220px}}
 @media(max-width:670px){.bk-photo-layout{grid-template-columns:1fr}.bk-photo-panel{padding:14px}}
 `;
 document.head.append(css);
@@ -36,16 +47,16 @@ const dlg=document.createElement('div');dlg.className='bk-photo-dialog';dlg.hidd
 dlg.innerHTML=`<div class="bk-photo-panel">
 <h2>Foto bearbeiten</h2><p>Foto zuschneiden, ausrichten und verfeinern. Alle Einstellungen in einem Bereich. Das Original bleibt erhalten.</p>
 <div class="bk-photo-layout"><div><canvas class="bk-photo-canvas" id="bk-photo-canvas" width="720" height="480"></canvas>
-<p id="bk-photo-instruction">Zuschneiden: Ziehe die L-förmigen Ecken oder die Markierungen in der Mitte jeder Kante. Das Foto bleibt an seinem Platz.</p><div class="bk-photo-mode"><button id="bk-photo-crop-mode" type="button" aria-pressed="true">Zuschneiden</button><button id="bk-photo-pan-mode" type="button" aria-pressed="false">Foto verschieben</button></div><div id="bk-photo-status" class="bk-photo-status" role="status" aria-live="polite"></div></div>
+<p id="bk-photo-instruction">Zuschneiden: Ziehe die L-förmigen Ecken oder die Markierungen in der Mitte jeder Kante. Das Foto bleibt an seinem Platz.</p><div class="bk-photo-mode"><button id="bk-photo-crop-mode" type="button" aria-pressed="true">Zuschneiden</button><button id="bk-photo-pan-mode" type="button" aria-pressed="false">Foto verschieben</button></div><section class="bk-photo-preview-box" aria-label="Ergebnis nach dem Zuschneiden"><h3>Ergebnisvorschau</h3><p>So wird das Foto nach dem Zuschneiden und der Perspektivkorrektur gespeichert.</p><div class="bk-photo-result-frame"><canvas id="bk-photo-result" width="360" height="240" aria-label="Ausschnitt nach Bearbeitung"></canvas></div><p id="bk-photo-result-description" class="bk-photo-result-description"></p></section><div id="bk-photo-status" class="bk-photo-status" role="status" aria-live="polite"></div></div>
 <div class="bk-photo-controls">
-<label>Zuschneiden <select id="bk-photo-ratio"><option value="free">Freiform</option><option value="original">Original</option><option value="1.7777778">16:9</option><option value="1.3333333">4:3</option><option value="1">Quadrat 1:1</option><option value="0.75">Hochformat 3:4</option></select></label>
-<label><span class="meter">Zoom <output id="bk-photo-zoom-value">0%</output></span><input id="bk-photo-zoom" type="range" min="-100" max="100" step="1" value="0"><span class="zero-scale"><span>−100</span><span>0</span><span>+100</span></span></label>
+<div class="group-label">Zuschneiden</div><label>Format <select id="bk-photo-ratio"><option value="free">Freiform</option><option value="original">Original</option><option value="1.7777778">16:9</option><option value="1.3333333">4:3</option><option value="1">Quadrat 1:1</option><option value="0.75">Hochformat 3:4</option></select></label>
+<div class="bk-photo-divider"></div><div class="group-label">Ausrichten</div><label><span class="meter">Zoom <output id="bk-photo-zoom-value">0%</output></span><input id="bk-photo-zoom" type="range" min="-100" max="100" step="1" value="0"><span class="zero-scale"><span>−100</span><span>0</span><span>+100</span></span></label>
 <label><span class="meter">Gerade richten <output id="bk-photo-rotate-value">0°</output></span><input id="bk-photo-rotate" type="range" min="-15" max="15" step="0.5" value="0"><span class="zero-scale"><span>−15°</span><span>0</span><span>+15°</span></span></label>
 <label><span class="meter">Perspektive horizontal <output id="bk-photo-horizontal-value">0</output></span><input id="bk-photo-horizontal" type="range" min="-20" max="20" step="1" value="0"><span class="zero-scale"><span>−20</span><span>0</span><span>+20</span></span></label>
 <label><span class="meter">Perspektive vertikal <output id="bk-photo-vertical-value">0</output></span><input id="bk-photo-vertical" type="range" min="-20" max="20" step="1" value="0"><span class="zero-scale"><span>−20</span><span>0</span><span>+20</span></span></label>
 <p class="bk-photo-tip">Alle Regler beginnen in der Mitte bei 0. Horizontal korrigiert die linke oder rechte Seite, vertikal die obere oder untere Seite.</p>
 <div class="two"><label><span><input id="bk-photo-flipx" type="checkbox"> Horizontal spiegeln</span></label><label><span><input id="bk-photo-flipy" type="checkbox"> Vertikal spiegeln</span></label></div>
-<label>Filter <select id="bk-photo-filter"><option value="none">Ohne Filter</option><option value="warm">Warm</option><option value="vivid">Lebendig</option><option value="soft">Sanft</option><option value="mono">Schwarzweiss</option></select></label>
+<div class="bk-photo-divider"></div><div class="group-label">Farbe und Licht</div><label>Filter <select id="bk-photo-filter"><option value="none">Ohne Filter</option><option value="warm">Warm</option><option value="vivid">Lebendig</option><option value="soft">Sanft</option><option value="mono">Schwarzweiss</option></select></label>
 <div class="two"><label><span class="meter">Helligkeit <output id="bk-photo-brightness-value">0</output></span><input id="bk-photo-brightness" type="range" min="75" max="125" value="100"></label><label><span class="meter">Kontrast <output id="bk-photo-contrast-value">0</output></span><input id="bk-photo-contrast" type="range" min="75" max="125" value="100"></label></div>
 <button id="bk-photo-reset" type="button">Alle Korrekturen zurücksetzen</button>
 </div></div>
@@ -181,13 +192,13 @@ function drawCropOverlay(){
  const b=cropPixels(w,h),x=b.x,y=b.y,right=x+b.w,bottom=y+b.h;
  c.save();c.fillStyle='rgba(0,0,0,.38)';
  c.fillRect(0,0,w,y);c.fillRect(0,y,x,b.h);c.fillRect(right,y,w-right,b.h);c.fillRect(0,bottom,w,h-bottom);
- c.lineWidth=2;c.strokeStyle='#fff';c.strokeRect(x,y,b.w,b.h);
- c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;
+ c.lineWidth=2;c.strokeStyle='#22251f';c.strokeRect(x,y,b.w,b.h);
+ c.strokeStyle='rgba(25,28,25,.67)';c.lineWidth=1;
  for(const t of [1/3,2/3]){
   c.beginPath();c.moveTo(x+b.w*t,y);c.lineTo(x+b.w*t,bottom);c.stroke();
   c.beginPath();c.moveTo(x,y+b.h*t);c.lineTo(right,y+b.h*t);c.stroke();
  }
- c.lineWidth=5;c.strokeStyle='#fefdfa';const len=Math.min(28,b.w/5,b.h/5);
+ c.lineWidth=5;c.strokeStyle='#141b17';const len=Math.min(28,b.w/5,b.h/5);
  const corners=[[x,y,1,1],[right,y,-1,1],[right,bottom,-1,-1],[x,bottom,1,-1]];
  for(const [cx,cy,dx,dy] of corners){c.beginPath();c.moveTo(cx+dx*len,cy);c.lineTo(cx,cy);c.lineTo(cx,cy+dy*len);c.stroke();}
  for(const [mx,my,horizontal] of [[x+b.w/2,y,true],[x+b.w/2,bottom,true],[x,y+b.h/2,false],[right,y+b.h/2,false]]){
@@ -203,7 +214,28 @@ function render(target,preview){
  target.width=rect.w;target.height=rect.h;
  target.getContext('2d').drawImage(full,rect.x,rect.y,rect.w,rect.h,0,0,rect.w,rect.h);
 }
-function draw(){if(source)render(canvas,true);}
+const resultCanvas=$('bk-photo-result');
+let resultPending=0;
+function updateResultPreview(){
+ if(!source)return;
+ // Preview uses the same base pixels as the crop tool and the same crop
+ // rectangle as the eventual exported copy. Handles are not part of the output.
+ const box=cropPixels(canvas.width,canvas.height);
+ const ctx=resultCanvas.getContext('2d');if(!ctx)return;
+ const maxW=460,maxH=260;
+ const scale=Math.min(1,maxW/box.w,maxH/box.h);
+ resultCanvas.width=Math.max(1,Math.round(box.w*scale));
+ resultCanvas.height=Math.max(1,Math.round(box.h*scale));
+ ctx.drawImage(canvas,box.x,box.y,box.w,box.h,0,0,resultCanvas.width,resultCanvas.height);
+ $('bk-photo-result-description').textContent='Sichtbarer Ausschnitt: '+Math.round(state.crop.w*100)+'% Breite · '+Math.round(state.crop.h*100)+'% Höhe';
+}
+function draw(){
+ if(!source)return;
+ // Draw without handles first to keep the live result accurate.
+ drawBase(canvas,true);
+ updateResultPreview();
+ drawCropOverlay();
+}
 async function open(target='cover'){
  if(busy)return;
  const item=host()?.get();
