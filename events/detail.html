@@ -82,4 +82,5 @@ for(let i=0;i<images.length;i++){const button=document.createElement('button');c
 document.querySelector('.close').onclick=close;document.querySelector('.prev').onclick=()=>show(index-1);document.querySelector('.next').onclick=()=>show(index+1);box.onclick=ev=>{if(ev.target===box)close()};document.addEventListener('keydown',ev=>{if(!box.classList.contains('active'))return;if(ev.key==='Escape')close();if(ev.key==='ArrowRight')show(index+1);if(ev.key==='ArrowLeft')show(index-1);});
 })().catch(()=>{document.querySelector('main').textContent='Eventdaten konnten nicht geladen werden.';});
 </script><script defer src="/js/event-photo-download.js"></script>
+<script defer src="/js/back-to-top.js"></script>
 </body></html>
