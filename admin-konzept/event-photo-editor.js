@@ -172,8 +172,8 @@ function drawBase(target,preview){
 }
 function cropPixels(w,h){
  const rect=constrainCrop(state.crop);
- return {x:Math.round(rect.x*w),y:Math.round(rect.y*h),
- w:Math.max(1,Math.round(rect.w*w)),h:Math.max(1,Math.round(rect.h*h))};
+ const x=Math.round(rect.x*w),y=Math.round(rect.y*h);
+ return {x,y,w:Math.max(1,Math.min(w-x,Math.round(rect.w*w))),h:Math.max(1,Math.min(h-y,Math.round(rect.h*h)))};
 }
 function drawCropOverlay(){
  if(!source||editMode!=='crop')return;
@@ -269,10 +269,10 @@ canvas.addEventListener('pointermove',e=>{
   const p=pointerLocation(e),i=drag.initial;
   const dx=(p.x-drag.p.x)/canvas.width,dy=(p.y-drag.p.y)/canvas.height;
   let l=i.x,r=i.x+i.w,t=i.y,b=i.y+i.h;
-  if(drag.edge.includes('l')||drag.edge==='left')l=clamp(l+dx,0,r-.02);
-  if(drag.edge.includes('r')||drag.edge==='right')r=clamp(r+dx,l+.02,1);
-  if(drag.edge.includes('t')||drag.edge==='top')t=clamp(t+dy,0,b-.02);
-  if(drag.edge.includes('b')||drag.edge==='bottom')b=clamp(b+dy,t+.02,1);
+  if(['tl','bl','left'].includes(drag.edge))l=clamp(l+dx,0,r-.02);
+  if(['tr','br','right'].includes(drag.edge))r=clamp(r+dx,l+.02,1);
+  if(['tl','tr','top'].includes(drag.edge))t=clamp(t+dy,0,b-.02);
+  if(['bl','br','bottom'].includes(drag.edge))b=clamp(b+dy,t+.02,1);
   state.crop={x:l,y:t,w:r-l,h:b-t};
   if(state.ratio!=='free'){$('bk-photo-ratio').value='free';state.ratio='free';}
  }
