@@ -24,7 +24,7 @@
   button.setAttribute('aria-label','Zum Seitenanfang');
   button.title='Nach oben';
   document.body.append(button);
-  const update=()=>button.classList.toggle('is-visible',window.scrollY>320);
+  const update=()=>button.classList.add('is-visible');
   window.addEventListener('scroll',update,{passive:true});
   button.addEventListener('click',()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
   update();
