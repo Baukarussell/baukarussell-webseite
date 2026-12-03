@@ -23,6 +23,8 @@
     }
    }
   }catch(_){/* Legacy event navigation must remain usable even if the index fails. */}
+  const review=new URLSearchParams(location.search).has('review')||sessionStorage.getItem('bk_members_review')==='1';
+  if(review)entries=entries.filter(e=>!/test.event|testevent/i.test(e.id)&&!/\btest\b/i.test(e.title));
   entries.sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
   let currentId='';
   if(path.endsWith('/events/sablier.html'))currentId='sablier';
