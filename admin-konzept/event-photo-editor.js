@@ -24,16 +24,16 @@ css.textContent=`
 .bk-photo-controls output{font-variant-numeric:tabular-nums;color:#7e613a;background:#f1e9dc;padding:3px 6px;border-radius:4px;min-width:43px;text-align:center}
 .bk-photo-controls input[type=range]{background:linear-gradient(to right,#d1c7b6 0 49.8%,#9b8563 49.8% 50.2%,#d1c7b6 50.2% 100%);border-radius:5px}
 .bk-photo-tip{font-size:11px;color:#786950}
-.bk-photo-canvas.crop-mode{cursor:crosshair}
-.bk-photo-mode{display:flex;gap:8px;margin:10px 0}
+.bk-photo-canvas.crop-mode{cursor:grab}.bk-photo-canvas.crop-mode:active{cursor:grabbing}
+.bk-photo-mode{display:none}
 .bk-photo-mode button[aria-pressed=true]{background:#ebe5da;border-color:#a98d64;color:#443a2d;font-weight:600}
 .bk-photo-controls .zero-scale{display:flex;justify-content:space-between;font-size:10px;color:#857861}
 .bk-photo-controls .zero-scale span:nth-child(2){font-weight:700;color:#564a38}
-.bk-photo-preview-box{margin-top:18px;padding:15px 18px;border:1px solid #ded4c6;border-radius:9px;background:#fff}
-.bk-photo-preview-box h3{font:500 22px 'Cormorant Garamond',Georgia,serif;margin:0 0 7px}
+.bk-photo-preview-box{margin-top:16px;padding:0;background:transparent}
+.bk-photo-preview-box h3{font:500 20px 'Cormorant Garamond',Georgia,serif;margin:0 0 5px}
 .bk-photo-preview-box p{margin:0 0 10px;font-size:11px;color:#79766c}
-.bk-photo-result-frame{display:flex;justify-content:center;align-items:center;min-height:115px;max-height:275px;overflow:auto;background:repeating-conic-gradient(#f1f0ee 0 25%,#fafafa 0 50%) 50%/18px 18px;border:1px solid #e5ded3;border-radius:6px;padding:10px}
-.bk-photo-result-frame canvas{display:block;max-width:100%;max-height:248px;width:auto;height:auto;border:1px solid #bbb4aa}
+.bk-photo-result-frame{display:flex;justify-content:center;align-items:center;max-height:245px;overflow:hidden;background:transparent;border:0;padding:0}
+.bk-photo-result-frame canvas{display:block;max-width:100%;max-height:235px;width:auto;height:auto;border:0;border-radius:3px}
 .bk-photo-result-description{margin:8px 0 0!important;font-variant-numeric:tabular-nums}
 .bk-photo-divider{border-top:1px solid #e8e1d6;margin:3px 0}
 .bk-photo-controls .group-label{font:600 11px Inter,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#947b55;margin:3px 0 0}
@@ -47,7 +47,7 @@ const dlg=document.createElement('div');dlg.className='bk-photo-dialog';dlg.hidd
 dlg.innerHTML=`<div class="bk-photo-panel">
 <h2>Foto bearbeiten</h2><p>Foto zuschneiden, ausrichten und verfeinern. Alle Einstellungen in einem Bereich. Das Original bleibt erhalten.</p>
 <div class="bk-photo-layout"><div><canvas class="bk-photo-canvas" id="bk-photo-canvas" width="720" height="480"></canvas>
-<p id="bk-photo-instruction">Zuschneiden: Ziehe die L-förmigen Ecken oder die Markierungen in der Mitte jeder Kante. Das Foto bleibt an seinem Platz.</p><div class="bk-photo-mode"><button id="bk-photo-crop-mode" type="button" aria-pressed="true">Zuschneiden</button><button id="bk-photo-pan-mode" type="button" aria-pressed="false">Foto verschieben</button></div><section class="bk-photo-preview-box" aria-label="Ergebnis nach dem Zuschneiden"><h3>Ergebnisvorschau</h3><p>So wird das Foto nach dem Zuschneiden und der Perspektivkorrektur gespeichert.</p><div class="bk-photo-result-frame"><canvas id="bk-photo-result" width="360" height="240" aria-label="Ausschnitt nach Bearbeitung"></canvas></div><p id="bk-photo-result-description" class="bk-photo-result-description"></p></section><div id="bk-photo-status" class="bk-photo-status" role="status" aria-live="polite"></div></div>
+<p id="bk-photo-instruction">Ziehe die dunklen Eckgriffe zum Zuschneiden. Ziehe direkt im Foto, um den Bildausschnitt zu verschieben.</p><section class="bk-photo-preview-box" aria-label="Gespeicherter Bildausschnitt"><h3>Fertiges Foto</h3><p>Nur der Bildausschnitt, der als neue Datei gespeichert wird. Kein Rahmen der Eventseite.</p><div class="bk-photo-result-frame"><canvas id="bk-photo-result" width="360" height="240" aria-label="Fertiges zugeschnittenes Foto"></canvas></div><p id="bk-photo-result-description" class="bk-photo-result-description"></p></section><div id="bk-photo-status" class="bk-photo-status" role="status" aria-live="polite"></div></div>
 <div class="bk-photo-controls">
 <div class="group-label">Zuschneiden</div><label>Format <select id="bk-photo-ratio"><option value="free">Freiform</option><option value="original">Original</option><option value="1.7777778">16:9</option><option value="1.3333333">4:3</option><option value="1">Quadrat 1:1</option><option value="0.75">Hochformat 3:4</option></select></label>
 <div class="bk-photo-divider"></div><div class="group-label">Ausrichten</div><label><span class="meter">Zoom <output id="bk-photo-zoom-value">0%</output></span><input id="bk-photo-zoom" type="range" min="-100" max="100" step="1" value="0"><span class="zero-scale"><span>−100</span><span>0</span><span>+100</span></span></label>
@@ -121,22 +121,21 @@ function geometry(w,h){
  const iw=source.width*scale,ih=source.height*scale;
  const ox=w/2+(50-state.x)*Math.max(0,iw-w)/100,oy=h/2+(50-state.y)*Math.max(0,ih-h)/100;
  const halfW=iw/2,halfH=ih/2;
- // One centered horizontal adjustment: positive narrows the right edge;
- // negative narrows the left edge while the other side stays fixed.
- const shrinkRight=Math.max(0,state.horizontal)/100;
- const shrinkLeft=Math.max(0,-state.horizontal)/100;
- const shrinkTop=Math.max(0,state.vertical)/100;
- const shrinkBottom=Math.max(0,-state.vertical)/100;
- const corners=[
- [-halfW,-halfH+shrinkLeft*ih/2],
- [halfW,-halfH+shrinkRight*ih/2],
- [halfW,halfH-shrinkRight*ih/2],
- [-halfW,halfH-shrinkLeft*ih/2]
+ // Approximate near/far perspective: enlarge the selected near edge, leaving
+ // the opposite edge stationary. Does not merely shrink an edge inward.
+ const horiz=state.horizontal/100,vert=state.vertical/100;
+ const rightFactor=horiz>0?1+horiz*1.7:1;
+ const leftFactor=horiz<0?1-horiz*1.7:1;
+ const bottomFactor=vert>0?1+vert*1.7:1;
+ const topFactor=vert<0?1-vert*1.7:1;
+ const coords=[
+ [-halfW*topFactor,-halfH*leftFactor],
+ [halfW*topFactor,-halfH*rightFactor],
+ [halfW*bottomFactor,halfH*rightFactor],
+ [-halfW*bottomFactor,halfH*leftFactor]
  ];
- corners[0][0]+=shrinkTop*iw/2;corners[1][0]-=shrinkTop*iw/2;
- corners[2][0]-=shrinkBottom*iw/2;corners[3][0]+=shrinkBottom*iw/2;
  const a=state.rotate*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
- return corners.map(([x,y])=>({
+ return coords.map(([x,y])=>({
   x:ox+((state.flipx?-x:x)*co-(state.flipy?-y:y)*si),
   y:oy+((state.flipx?-x:x)*si+(state.flipy?-y:y)*co)
  }));
@@ -258,7 +257,7 @@ function updateResultPreview(){
  resultCanvas.width=Math.max(1,Math.round(box.w*scale));
  resultCanvas.height=Math.max(1,Math.round(box.h*scale));
  ctx.drawImage(canvas,box.x,box.y,box.w,box.h,0,0,resultCanvas.width,resultCanvas.height);
- $('bk-photo-result-description').textContent='Sichtbarer Ausschnitt: '+Math.round(state.crop.w*100)+'% Breite · '+Math.round(state.crop.h*100)+'% Höhe';
+ $('bk-photo-result-description').textContent='Dateiausschnitt: '+Math.round(state.crop.w*100)+'% Breite · '+Math.round(state.crop.h*100)+'% Höhe';
 }
 function draw(){
  if(!source)return;
@@ -272,7 +271,7 @@ async function open(target='cover'){
  const item=host()?.get();
  const selected=target==='cover'?item?.cover:item?.images?.[target];
  if(!item?.sourceSlug||!selected){alert('Bitte zuerst ein gespeichertes Eventfoto öffnen.');return;}
- photoTarget=target;eventKey=item.sourceSlug;state=defaults();cropEdited=false;editMode='crop';setMode('crop');sync();$('bk-photo-save').textContent='Bearbeitete Kopie speichern (Test)';status.textContent='Foto wird geladen ...';
+ photoTarget=target;eventKey=item.sourceSlug;state=defaults();cropEdited=false;editMode='crop';setMode();sync();$('bk-photo-save').textContent='Bearbeitete Kopie speichern (Test)';status.textContent='Foto wird geladen ...';
  dlg.hidden=false;dlg.style.display='flex';
  try{
   const response=await fetch(selected,{credentials:'same-origin',cache:'no-store'});
@@ -289,18 +288,11 @@ for(const input of dlg.querySelectorAll('input,select'))input.addEventListener('
  if(source&&!cropEdited&&['bk-photo-horizontal','bk-photo-vertical','bk-photo-rotate','bk-photo-zoom'].includes(document.activeElement?.id))autoFitCropToPhoto();
  syncNumbers();draw();
 });
-function setMode(mode){
- editMode=mode;const crop=mode==='crop';
- $('bk-photo-crop-mode').setAttribute('aria-pressed',String(crop));
- $('bk-photo-pan-mode').setAttribute('aria-pressed',String(!crop));
- canvas.classList.toggle('crop-mode',crop);
- $('bk-photo-instruction').textContent=crop?
- 'Ziehe die L-förmigen Ecken oder die Markierungen an der Rahmenkante, um das Bild frei zuzuschneiden.':
- 'Ziehe das Foto, um seinen Inhalt im Ausschnitt zu verschieben.';
+function setMode(){
+ editMode='crop';
+ canvas.classList.add('crop-mode');
  draw();
 }
-$('bk-photo-pan-mode').onclick=()=>setMode('pan');
-$('bk-photo-crop-mode').onclick=()=>setMode('crop');
 $('bk-photo-reset').onclick=()=>{state=defaults();cropEdited=false;sync();autoFitCropToPhoto();draw();};
 $('bk-photo-cancel').onclick=close;
 dlg.addEventListener('pointerdown',e=>{if(e.target===dlg)close();});
@@ -318,9 +310,9 @@ function cropHit(p){
 canvas.addEventListener('pointerdown',e=>{
  if(!source||e.button!==0)return;
  const p=pointerLocation(e);
- drag=editMode==='crop'?{id:e.pointerId,mode:'crop',edge:cropHit(p),p,initial:{...state.crop}}:
+ const edge=cropHit(p);
+ drag=edge?{id:e.pointerId,mode:'crop',edge,p,initial:{...state.crop}}:
   {id:e.pointerId,mode:'pan',clientX:e.clientX,clientY:e.clientY,x:state.x,y:state.y};
- if(drag.mode==='crop'&&!drag.edge){drag=null;return;}
  canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove',e=>{
