@@ -44,11 +44,11 @@
   .content-block a:hover { color: var(--gold); }
   
   .board-list { list-style: none; margin: 15px 0; }
-  .board-list li { padding: 15px 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .board-list li { padding: 15px 0; border-bottom: 1px solid #eee; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; row-gap: 10px; align-items: start; }
   .board-list li:last-child { border-bottom: none; }
   .board-list .name { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--dark); font-weight: 500; }
-  .board-list .role { font-size: 13px; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; }
-  .board-list .company { font-size: 13px; color: #888; width: 100%; }
+  .board-list .role { font-size: 13px; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+  .board-list .company { font-size: 13px; color: #888; grid-column: 1 / -1; }
   
   footer { background: var(--dark); color: white; padding: 70px 40px 30px; text-align: center; }
   .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 32px; letter-spacing: 0.2em; color: white; margin-bottom: 8px; font-weight: 500; }
@@ -70,9 +70,11 @@
     .page-header { margin-top: 90px; padding: 60px 25px 40px; }
     .content-section { padding: 50px 25px; }
     .content-block p { text-align: left; }
+    .board-list .role { font-size: 12px; letter-spacing: 0.045em; }
     .footer-links { gap: 20px; }
   }
 </style>
+<link rel="stylesheet" href="/css/mobile-nav.css">
 </head>
 <body>
 
@@ -81,7 +83,8 @@
     <span class="logo-main">BAUKARUSSELL</span>
     <span class="logo-sub">Networking à la carte</span>
   </a>
-  <ul class="nav-links">
+  <button type="button" class="nav-mobile-toggle" aria-controls="main-nav-links" aria-expanded="false" aria-label="Menü öffnen"><span class="nav-toggle-lines" aria-hidden="true"></span></button>
+  <ul class="nav-links" id="main-nav-links">
     <li><a href="index.html#about">Über uns</a></li>
     <li><a href="index.html#members">Mitglieder</a></li>
     <li><a href="events.html">Events</a></li>
@@ -157,7 +160,6 @@
     <a href="index.html">Startseite</a>
     <a href="index.html#members">Mitglieder</a>
     <a href="events.html">Events</a>
-    <a href="projekte.html">Projekte</a>
     <a href="index.html#contact">Kontakt</a>
     <a href="impressum.html">Impressum</a>
     <a href="datenschutz.html">Datenschutz</a>
@@ -179,5 +181,7 @@
   <div class="footer-copy">© 2026 Baukarussell. Alle Rechte vorbehalten.</div>
 </footer>
 
+<script defer src="/js/mobile-nav.js"></script>
+<script defer src="/js/back-to-top.js"></script>
 </body>
 </html>

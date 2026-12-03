@@ -1,0 +1,13 @@
+/* Shared accessible mobile menu for Baukarussell public pages. */
+.nav-mobile-toggle{display:none;align-items:center;justify-content:center;width:46px;height:46px;padding:9px;background:transparent;border:1px solid rgba(184,148,95,.6);border-radius:2px;color:var(--dark);cursor:pointer}
+.nav-mobile-toggle .nav-toggle-lines{position:relative;display:block;width:22px;height:16px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
+.nav-mobile-toggle .nav-toggle-lines::after{content:"";position:absolute;top:5px;left:0;width:100%;height:2px;background:currentColor}
+.nav-mobile-toggle[aria-expanded="true"]{color:#94724b;background:#f3ede5}
+.nav-mobile-toggle:focus-visible,nav .nav-links a:focus-visible{outline:2px solid #94724b;outline-offset:3px}
+@media(max-width:900px){
+ nav.nav-mobile-ready .nav-mobile-toggle{display:inline-flex;flex-shrink:0}
+ nav.nav-mobile-ready .nav-links{display:none}
+ nav.nav-mobile-ready .nav-links.mobile-menu-open{position:absolute;z-index:1001;display:flex;flex-direction:column;gap:0;top:100%;left:0;right:0;max-height:calc(100dvh - 76px);overflow-y:auto;margin:0;padding:9px 24px 16px;background:#faf8f5;border-top:1px solid rgba(184,148,95,.35);border-bottom:1px solid rgba(184,148,95,.55);box-shadow:0 12px 20px rgba(0,0,0,.08);list-style:none}
+ nav.nav-mobile-ready .nav-links li{width:100%;margin:0}
+ nav.nav-mobile-ready .nav-links a{display:block;padding:13px 5px;line-height:1.5;font-size:13px;text-decoration:none}
+}
