@@ -211,7 +211,10 @@
 (async()=>{
   let res=await fetch('/events-data.json',{cache:'no-store'});
   if(!res.ok)return;
-  const entries=await res.json();
+  const allEntries=await res.json();
+  const review=new URLSearchParams(location.search).has('review')||sessionStorage.getItem('bk_members_review')==='1';
+  if(review)try{sessionStorage.setItem('bk_members_review','1')}catch(_){}
+  const entries=review&&Array.isArray(allEntries)?allEntries.filter(e=>!/test.event|testevent/i.test(String(e.slug||''))&&!/\btest\b/i.test(String(e.title||''))):allEntries;
   if(!Array.isArray(entries)||!entries.length)return;
   const getDate=(e)=>{const d=new Date(e.date);return Number.isNaN(d.getTime())?e.date:new Intl.DateTimeFormat('de-CH',{day:'2-digit',month:'long',year:'numeric',timeZone:'Europe/Zurich'}).format(d);};
   const make=(e,featured)=>{
