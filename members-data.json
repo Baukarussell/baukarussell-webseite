@@ -518,20 +518,20 @@
   },
   {
     "id": "member-7",
-    "name": "Konstantin Architektur",
+    "name": "Konstantin Architektur AG",
     "person": "",
     "role": "",
     "phone": "+41 43 545 22 11",
     "email": "info@konstantin-architektur.com",
     "url": "https://www.konstantin-architektur.com/",
-    "description": "\n***Unser Weg zu Ihrer Vision.***\n\nWir gestalten Architektur mit einem klaren Fokus auf die Wünsche und Ziele der Bauherrschaft – durchdacht, verlässlich und zukunftsorientiert.\n\nEin klar strukturierter Prozess ist die Grundlage jedes erfolgreichen Projekts. Bei Konstantin Architektur arbeiten wir fokussiert, transparent und zielgerichtet, um Ihre Vision Wirklichkeit werden zu lassen. Von der ersten Skizze bis zur finalen Übergabe stellen wir sicher, dass jedes Projekt mit Sorgfalt geplant und umgesetzt wird. Dabei legen wir besonderen Wert auf nachhaltige und zukunftsfähige Lösungen für Räume, die Ihren Ansprüchen gerecht werden und langfristig überzeugen.\n",
+    "description": "\n***Ihre Vision. Unsere Kompetenz. Gemeinsame Werte.***\n\nWir entwickeln Architektur, die gestalterische Qualität, Wirtschaftlichkeit und Nachhaltigkeit vereint. Im Mittelpunkt stehen die individuellen Bedürfnisse und langfristigen Ziele unserer Bauherrschaft.\n\nAls Zürcher Architekturbüro begleiten wir unsere Kunden ganzheitlich – von der Immobilienberatung und Machbarkeitsstudie über die Projektentwicklung bis zur Realisierung. Ob Neubau, Umbau, Sanierung oder Aufstockung: Wir erkennen Potenziale, schaffen Mehrwerte und entwickeln massgeschneiderte Lösungen.\n\nMit fundiertem Fachwissen, innovativen Ansätzen und einer transparenten Projektabwicklung schaffen wir Architektur, die ökologisch, ökonomisch und ästhetisch überzeugt. Unser Anspruch ist es, heute die Lebensräume von morgen zu gestalten.",
     "logo": "/logos/konstantin.jpg",
     "photo": "/mitglieder/mitglied-Konstantin-Propp-Foto-15ab4ea1-3af.jpg",
     "street": "Limmattalstrasse 124",
     "postalCode": "8049",
     "city": "Zürich",
     "country": "",
-    "addressCompany": "Konstantin Architektur",
+    "addressCompany": "Konstantin Architektur AG",
     "photoFit": "contain",
     "descriptionAlign": "left",
     "descriptionLineHeight": "1.6",
@@ -539,50 +539,7 @@
     "photoZoom": 100,
     "photoPositionX": 50,
     "photoPositionY": 50,
-    "descriptionParagraphStyles": [
-      {
-        "align": "",
-        "line": "",
-        "gap": "",
-        "heading": false
-      },
-      {
-        "align": "",
-        "line": "",
-        "gap": "",
-        "heading": false
-      },
-      {
-        "align": "",
-        "line": "",
-        "gap": "",
-        "heading": false
-      },
-      {
-        "align": "",
-        "line": "",
-        "gap": "",
-        "heading": false
-      },
-      {
-        "align": "",
-        "line": "",
-        "gap": "",
-        "heading": false
-      },
-      {
-        "align": "",
-        "line": "",
-        "gap": "",
-        "heading": false
-      },
-      {
-        "align": "",
-        "line": "",
-        "gap": "",
-        "heading": false
-      }
-    ],
+    "descriptionParagraphStyles": [],
     "fieldStyles": {},
     "public": true,
     "socials": [
