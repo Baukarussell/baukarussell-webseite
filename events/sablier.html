@@ -78,7 +78,7 @@
   .partners-title::after { content: ''; display: block; width: 50px; height: 1px; background: var(--gold); margin: 22px auto 0; }
   
   .partners-list { max-width: 750px; margin: 0 auto; }
-  .partner-row { display: grid; grid-template-columns: 130px 1fr auto; gap: 25px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid #f0f0f0; transition: all 0.3s ease; }
+  .partner-row { display: grid; grid-template-columns: 130px minmax(0,1fr); gap: 25px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid #f0f0f0; transition: all 0.3s ease; }
   .partner-row:first-child { border-top: 1px solid #f0f0f0; }
   .partner-row:hover { padding-left: 10px; background: rgba(184, 148, 95, 0.03); }
   .partner-role { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
@@ -182,6 +182,8 @@
     .back-to-top { bottom: 20px; right: 20px; width: 44px; height: 44px; font-size: 18px; }
   }
 </style>
+<link rel="stylesheet" href="/css/event-photo-download.css">
+<link rel="stylesheet" href="/css/event-navigation.css">
 </head>
 <body>
 
@@ -221,19 +223,19 @@
     <div class="partner-row">
       <div class="partner-role">Location</div>
       <div class="partner-name">Sablier Rooftop Restaurant & Bar</div>
-      <div class="partner-contact">Kontakt folgt</div>
+      
     </div>
     
     <div class="partner-row">
       <div class="partner-role">Musik</div>
       <div class="partner-name">FreddySax</div>
-      <div class="partner-contact">Kontakt folgt</div>
+      
     </div>
     
     <div class="partner-row">
       <div class="partner-role">Fotografie</div>
       <div class="partner-name">Inbound Production</div>
-      <div class="partner-contact">Kontakt folgt</div>
+      
     </div>
   </div>
 </section>
@@ -265,14 +267,14 @@
 </section>
 
 <section class="event-nav">
-  <span class="event-nav-btn disabled">← Vorheriges Event</span>
+  <a class="event-nav-btn" href="/events/montblanc.html">← Vorheriges Event</a>
   
   <a href="../events.html" class="event-nav-center">
     <small>Zurück zur Übersicht</small>
     Alle Events
   </a>
   
-  <span class="event-nav-btn disabled">Nächstes Event →</span>
+  <a class="event-nav-btn" href="/events/montblanc.html">Nächstes Event →</a>
 </section>
 
 <footer>
@@ -366,5 +368,7 @@
   });
 </script>
 
+<script defer src="/js/event-photo-download.js"></script>
+<script defer src="/js/event-navigation.js"></script>
 </body>
 </html>

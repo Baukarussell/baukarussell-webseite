@@ -1,0 +1,5 @@
+/* Visible photo download link in all event lightboxes */
+.lightbox .event-photo-download{position:absolute;left:18px;top:18px;z-index:3;display:inline-flex;align-items:center;justify-content:center;max-width:calc(100% - 104px);padding:10px 14px;background:rgba(250,248,245,.95);border:1px solid #b8945f;color:#222;font:500 12px/1.4 'Inter',Arial,sans-serif;text-decoration:none;letter-spacing:.035em;text-align:center}
+.lightbox .event-photo-download:hover,.lightbox .event-photo-download:focus-visible{background:#d4b483;color:#141414;outline:2px solid #fff;outline-offset:2px}
+.lightbox .event-photo-download[hidden]{display:none!important}
+@media(max-width:650px){.lightbox .event-photo-download{left:12px;top:12px;max-width:calc(100% - 78px);padding:9px 10px;font-size:11px}}

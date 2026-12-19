@@ -99,6 +99,7 @@
     .project-member-logo { height: 35px; }
   }
 </style>
+<link rel="stylesheet" href="/css/mobile-nav.css">
 </head>
 <body>
 
@@ -107,7 +108,8 @@
     <span class="logo-main">BAUKARUSSELL</span>
     <span class="logo-sub">Networking à la carte</span>
   </a>
-  <ul class="nav-links">
+  <button type="button" class="nav-mobile-toggle" aria-controls="main-nav-links" aria-expanded="false" aria-label="Menü öffnen"><span class="nav-toggle-lines" aria-hidden="true"></span></button>
+  <ul class="nav-links" id="main-nav-links">
     <li><a href="index.html#about">Über uns</a></li>
     <li><a href="index.html#members">Mitglieder</a></li>
     <li><a href="events.html">Events</a></li>
@@ -205,5 +207,7 @@
   }
 </script>
 
+<script defer src="/js/mobile-nav.js"></script>
+<script defer src="/js/back-to-top.js"></script>
 </body>
 </html>
